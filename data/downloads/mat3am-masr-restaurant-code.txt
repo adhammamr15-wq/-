@@ -1,0 +1,5429 @@
+=== MAT3AM MASR — Restaurant Management Platform Source Bundle ===
+
+
+========================================================================
+FILE: RUN-LOCALLY.md
+========================================================================
+# MAT3AM MASR | مطاعم مصر — Local Setup & Run Guide (دليل التشغيل على اللابتوب)
+
+---
+
+## العربية — خطوات التشغيل على جهازك (Windows / macOS / Linux)
+
+### 1) المتطلبات الأساسية
+- **Node.js 20 أو أحدث** (ومعه `npm`): https://nodejs.org
+- **اختياري (لتطبيق الأندرويد فقط):** Android Studio (مع Android SDK 35 و JDK 17)
+
+### 2) فك الضغط وتثبيت الحزم
+افتح Terminal / PowerShell داخل مجلد المشروع بعد فك ضغط `mat3am-masr-all.zip`:
+
+```bash
+npm install
+```
+
+### 3) إعداد ملف البيئة `.env`
+انسخ ملف `.env.example` إلى `.env`:
+
+- **Windows PowerShell:**
+  ```powershell
+  Copy-Item .env.example .env
+  ```
+- **macOS / Linux:**
+  ```bash
+  cp .env.example .env
+  ```
+
+عدّل المتغيرات المطلوبة داخل `.env` (لا تشارك ملف `.env` أو ترفعه إلى GitHub):
+- `ADMIN_EMAIL` و `ADMIN_PASSCODE`: مطلوبان لتفعيل أول حساب أدمن على السيرفر (`/admin`).
+- `DATA_DIR`: اختياري لتحديد مجلد حفظ بيانات JSON المحلية (الافتراضي `./data`).
+- `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY`: اختياري — لا يُستخدم إلا عند ربط مشروع Supabase فعلي لاحقًا (لا تضع `SERVICE_ROLE_KEY` في الواجهة الأمامية أو الأندرويد أبدًا).
+
+### 4) تشغيل نسخة التطوير (Dev Mode)
+```bash
+npm run dev
+```
+
+سيعمل السيرفر على المنفذ **`3000`** عبر:
+- **واجهة العملاء (الويب):** `http://localhost:3000/` أو `http://localhost:3000/customer`
+- **منصة إدارة المطعم (ويب):** `http://localhost:3000/restaurant`
+- **لوحة تحكم الأدمن (ويب):** `http://localhost:3000/admin`
+- **النسخة التجريبية المعزولة (Demo Sandbox):**
+  - `http://localhost:3000/demo`
+  - `http://localhost:3000/demo/customer`
+  - `http://localhost:3000/demo/restaurant`
+  - `http://localhost:3000/demo/admin`
+- **صفحة التحميلات:** `http://localhost:3000/downloads`
+- **فحص السيرفر:** `http://localhost:3000/api/health`
+
+### 5) تشغيل نسخة الإنتاج (Production Build)
+```bash
+npm run build
+npm start
+```
+
+> ملاحظة: تأكد من تشغيل السيرفر عبر `npm start` (`node server.ts`) — يمكنك استخدام `tsx` إذا لم يكن Node لديك يدعم TypeScript مباشرة، أو تشغيل `npx tsx server.ts`.
+
+### 6) فحص الأنواع (TypeScript Check)
+```bash
+npx tsc --noEmit
+```
+
+### 7) تطبيق الأندرويد للعملاء (`customer-android/`)
+1. افتح Android Studio ثم اختر **Open** وحدد مجلد `customer-android/`.
+2. انتظر مزامنة Gradle.
+3. لتجربة التطبيق ضد سيرفر محلي أو نطاقك الخاص، راجع الرابط المستخدم داخل `customer-android/app/src/main/java/com/mat3ammasr/customer/MainActivity.kt` وملف `customer-android/app/build.gradle.kts`.
+4. لبناء ملف APK: من القائمة العلوية اختر **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+   - المنصتان `/restaurant` و `/admin` هما **تطبيقات ويب** وليستا تطبيقي أندرويد.
+
+### 8) ربط Supabase (اختياري لاحقًا)
+المشروع يعمل افتراضيًا بقاعدة بيانات JSON محلية داخل `data/mat3am-masr-db.json` (يتم إنشاؤها تلقائيًا عند التشغيل إن لم تكن موجودة).  
+عند جاهزية مشروع Supabase خاص بك، راجع الملفات الجاهزة داخل مجلد `supabase/`:
+1. `supabase/schema.sql` — الجداول + القيود + سياسات RLS + التريجرز + Realtime.
+2. `supabase/storage.sql` — سياسات التخزين للصور (`mat3am-media`).
+3. `supabase/README-SUPABASE-AR.md` — خطوات التفعيل بالتفصيل.
+
+---
+
+## English — Quick Start on Your Laptop
+
+### 1) Prerequisites
+- **Node.js 20+** (includes `npm`)
+- **Optional (Android wrapper only):** Android Studio with Android SDK 35 & JDK 17
+
+### 2) Install Dependencies
+Extract `mat3am-masr-all.zip`, open a terminal inside the project root, and run:
+
+```bash
+npm install
+```
+
+### 3) Configure Environment
+Copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+# Windows PowerShell: Copy-Item .env.example .env
+```
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSCODE` before claiming the first Admin account on `/admin`. Never commit `.env` or expose `SUPABASE_SERVICE_ROLE_KEY` in client/Android code.
+
+### 4) Run Development Server
+```bash
+npm run dev
+```
+
+App URLs on `http://localhost:3000`:
+- Customer Web App: `/` and `/customer`
+- Restaurant Web Platform: `/restaurant`
+- Admin Control Panel: `/admin`
+- Isolated Demo Sandbox: `/demo`, `/demo/customer`, `/demo/restaurant`, `/demo/admin`
+- Downloads Hub: `/downloads`
+- Health Check: `/api/health`
+
+### 5) Build & Run Production
+```bash
+npm run build
+npm start
+```
+(Or `npx tsx server.ts` if running TypeScript directly.)
+
+### 6) Type Check
+```bash
+npx tsc --noEmit
+```
+
+### 7) Customer Android App (`customer-android/`)
+Open `customer-android/` in Android Studio, let Gradle sync, update the production URL if needed in `customer-android/app/src/main/java/com/mat3ammasr/customer/MainActivity.kt`, and run **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+Note: Only the Customer app has an Android wrapper; Restaurant and Admin are web applications.
+
+### 8) Important Distinction: Demo vs Production
+- **Demo (`/demo`, `/demo-api/*`)**: Fully isolated sandbox using in-memory sample data so anyone can test Customer, Restaurant, and Admin workflows safely without touching real orders or financial records.
+- **Production (`/`, `/restaurant`, `/admin`, `/api/*`)**: Uses the configured backend database (currently local JSON `data/mat3am-masr-db.json`).
+  - Electronic payments are intentionally disabled (`electronic_coming_soon`).
+  - No platform driver dispatch system (`driverSystemEnabled: false`).
+  - Supabase SQL/RLS/Storage files are prepared in `supabase/` but **not connected to a live Supabase project yet**.
+
+
+========================================================================
+FILE: restaurant-platform/index.html
+========================================================================
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>منصة المطاعم | مطاعم مصر</title>
+    <meta name="description" content="منصة إدارة المطاعم المستقلة لاستقبال الطلبات وإدارة القوائم والصور والفروع والماليات." />
+    <meta name="theme-color" content="#0F766E" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="منصة المطاعم" />
+    <link rel="manifest" href="/restaurant-manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/restaurant-apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/restaurant-192x192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#F6F6F3] text-[#111315] antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+
+========================================================================
+FILE: restaurant-platform/package.json
+========================================================================
+{
+  "name": "mat3am-masr-restaurant-platform",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3001 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --port=3001",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "recharts": "^2.15.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0"
+  }
+}
+
+
+========================================================================
+FILE: restaurant-platform/src/ImageUploader.tsx
+========================================================================
+import { Camera, ImagePlus, Upload } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ImageWithFallback } from './components/ImageWithFallback.tsx';
+import { apiRequest } from './lib/api.ts';
+
+export function ImageUploader({
+  label,
+  value,
+  onChange,
+  portal = 'restaurant',
+}: {
+  label: string;
+  value?: string;
+  onChange: (url: string) => void;
+  portal?: 'restaurant' | 'admin';
+}) {
+  const [dragging, setDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
+  const galleryRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+
+  const uploadFile = async (file: File) => {
+    setError('');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('الصيغ المسموحة فقط: JPEG و PNG و WebP.');
+      return;
+    }
+    if (file.size > 6 * 1024 * 1024) {
+      setError('الحد الأقصى لحجم الصورة هو ٦ ميجابايت.');
+      return;
+    }
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const res = await apiRequest<{ asset: { url: string } }>(portal, '/api/uploads', {
+        method: 'POST',
+        body: fd,
+      });
+      onChange(res.asset.url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'فشل رفع الصورة.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="text-xs font-semibold text-[#3C3F44]">{label}</div>
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          const file = e.dataTransfer.files?.[0];
+          if (file) uploadFile(file);
+        }}
+        className={`rounded-2xl border border-dashed p-3.5 transition-colors flex flex-col sm:flex-row items-center gap-4 ${
+          dragging ? 'border-[#B85A14] bg-[#FCF3EB]' : 'border-[#CFCBC2] bg-[#FAFAF8]'
+        }`}
+      >
+        <ImageWithFallback
+          src={value}
+          alt={label}
+          className="w-20 h-20 rounded-xl object-cover shrink-0 bg-[#ECEAE4]"
+        />
+        <div className="flex-1 text-center sm:text-right space-y-2">
+          <div className="text-xs text-[#5B5E63]">
+            اسحب الصورة وأفلتها هنا أو اختر من الجهاز (JPEG / PNG / WebP)
+          </div>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => galleryRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111315] text-white text-xs font-semibold hover:bg-[#B85A14] transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {uploading ? <Upload className="w-3.5 h-3.5 animate-pulse" /> : <ImagePlus className="w-3.5 h-3.5" />}
+              <span>{uploading ? 'جارٍ الرفع...' : 'اختيار صورة'}</span>
+            </button>
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => cameraRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFCBC2] bg-white text-[#111315] text-xs font-semibold hover:border-[#111315] transition-colors cursor-pointer"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>التقاط بالكاميرا</span>
+            </button>
+          </div>
+          {error && <div className="text-xs text-[#B91C1C] font-medium">{error}</div>}
+        </div>
+      </div>
+
+      <input
+        ref={galleryRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) uploadFile(f);
+          e.target.value = '';
+        }}
+      />
+      <input
+        ref={cameraRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        capture="environment"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) uploadFile(f);
+          e.target.value = '';
+        }}
+      />
+    </div>
+  );
+}
+
+
+========================================================================
+FILE: restaurant-platform/src/RestaurantApp.tsx
+========================================================================
+import {
+  AlertTriangle,
+  Building2,
+  ClipboardList,
+  Download,
+  Image as ImageIcon,
+  LayoutDashboard,
+  LogOut,
+  Plus,
+  Power,
+  Printer,
+  Trash2,
+  Users,
+  Utensils,
+  Volume2,
+  Wallet,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import type {
+  FinancialLedgerEntry,
+  LedgerPaymentChannel,
+  MenuItem,
+  NotificationItem,
+  Order,
+  OrderStatus,
+  Restaurant,
+  SafeUser,
+} from '../../shared-backend/types.ts';
+
+const REST_LEDGER_LABELS: Record<FinancialLedgerEntry['type'], string> = {
+  order_commission: 'عمولة طلب مكتمل',
+  restaurant_earning: 'استحقاق مطعم',
+  settlement_payout: 'تسوية وتحويل',
+  manual_collection: 'توريد عمولة للمنصة',
+  refund: 'استرداد مالي',
+  reversal: 'قيد عكسي (إلغاء)',
+};
+
+const REST_CHANNEL_LABELS: Record<LedgerPaymentChannel, string> = {
+  cash: 'نقدي',
+  vodafone_cash: 'فودافون كاش',
+  instapay: 'إنستاباي',
+  bank_transfer: 'تحويل بنكي',
+  other: 'أخرى',
+};
+import { BrandMark } from './components/BrandMark.tsx';
+import { ImageWithFallback } from './components/ImageWithFallback.tsx';
+import { PWAInstallButton } from './components/PWAInstallButton.tsx';
+import { apiRequest, connectRealtimeSocket, isDemoClient, setPortalToken } from './lib/api.ts';
+import {
+  elapsedMinutes,
+  exportCsv,
+  formatDateTime,
+  formatEgp,
+  playOrderChime,
+  STATUS_LABELS_AR,
+  STATUS_TONE,
+} from './lib/format.ts';
+import { ImageUploader } from './ImageUploader.tsx';
+
+type Section = 'overview' | 'orders' | 'menu' | 'media' | 'branches' | 'finance' | 'employees';
+
+interface DashboardPayload {
+  restaurant: Restaurant;
+  metrics: {
+    totalOrders: number;
+    pendingOrders: number;
+    activeOrders: number;
+    completedOrders: number;
+    cancelledOrders: number;
+    grossSales: number;
+    totalCommissions: number;
+    collectedCommissions?: number;
+    commissionDue?: number;
+    settlementsPaid?: number;
+    refundsTotal?: number;
+    netEarnings: number;
+    outstandingBalance: number;
+    averageOrderValue: number;
+    lowStockItems: number;
+  };
+  orders: Order[];
+  menuItems: MenuItem[];
+  employees: SafeUser[];
+  ledger: FinancialLedgerEntry[];
+  notifications: NotificationItem[];
+  foodCategories: string[];
+  canViewFinance: boolean;
+}
+
+export function RestaurantApp() {
+  const [user, setUser] = useState<SafeUser | null>(null);
+  const [authMode, setAuthMode] = useState<'claim' | 'login'>('claim');
+  const [authForm, setAuthForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    accessCode: '',
+  });
+  const [authError, setAuthError] = useState('');
+  const [togglingStatus, setTogglingStatus] = useState(false);
+
+  const [section, setSection] = useState<Section>('overview');
+  const [data, setData] = useState<DashboardPayload | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [toast, setToast] = useState('');
+  const [orderFilter, setOrderFilter] = useState<
+    'pending' | 'accepted' | 'preparing' | 'ready' | 'out_for_delivery' | 'completed' | 'cancelled'
+  >('pending');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [prepChoice, setPrepChoice] = useState<Record<string, number>>({});
+  const [rejectDraft, setRejectDraft] = useState<Record<string, string>>({});
+
+  // Menu form
+  const [menuForm, setMenuForm] = useState({
+    name: '',
+    category: 'أطباق المشويات',
+    description: '',
+    basePrice: 180,
+    stockCount: 25,
+    prepMinutes: 25,
+    imageUrl: '/src/assets/images/dish_mixed_grill_1797979192110.jpg',
+  });
+
+  // Branch form
+  const [branchForm, setBranchForm] = useState({
+    name: '',
+    city: 'القاهرة',
+    area: '',
+    address: '',
+    phone: '',
+    deliveryFee: 35,
+    minOrder: 120,
+    prepMinutes: 30,
+  });
+
+  // Employee form
+  const [empForm, setEmpForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    role: 'restaurant_staff' as 'restaurant_manager' | 'restaurant_staff',
+    canFinance: false,
+  });
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3500);
+  }, []);
+
+  useEffect(() => {
+    apiRequest<{
+      hasRestaurantOwner: boolean;
+    }>('restaurant', '/api/auth/setup-status')
+      .then((res) => {
+        if (res.hasRestaurantOwner) setAuthMode('login');
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!isDemoClient() || user) return;
+    let cancelled = false;
+    apiRequest<{ token: string; user: SafeUser }>('restaurant', '/api/demo/auto-login', {
+      method: 'POST',
+      body: JSON.stringify({ role: 'restaurant' }),
+    })
+      .then((res) => {
+        if (cancelled) return;
+        setPortalToken('restaurant', res.token);
+        setUser(res.user);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const loadDashboard = useCallback(async () => {
+    try {
+      const payload = await apiRequest<DashboardPayload>('restaurant', '/api/restaurant/dashboard');
+      setData(payload);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'تعذر تحميل لوحة المطعم.');
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    if (user) loadDashboard();
+  }, [user, loadDashboard]);
+
+  // Real-time WebSocket updates + audio alert on new orders
+  useEffect(() => {
+    if (!user?.restaurantId) return;
+    return connectRealtimeSocket(
+      { channel: 'restaurant', restaurantId: user.restaurantId },
+      (event, payload) => {
+        if (event === 'order:created') {
+          const ord = payload as Order;
+          if (ord.restaurantId !== user.restaurantId) return;
+          if (soundEnabled) playOrderChime();
+          showToast(`وصل طلب جديد رقم ${ord.orderNumber}`);
+          loadDashboard();
+        } else if (event === 'order:updated' || event === 'catalog:updated' || event === 'ledger:updated') {
+          loadDashboard();
+        }
+      }
+    );
+  }, [user, soundEnabled, loadDashboard, showToast]);
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    try {
+      const endpoint = authMode === 'claim' ? '/api/auth/claim-restaurant' : '/api/auth/login';
+      const body =
+        authMode === 'claim'
+          ? authForm
+          : { email: authForm.email, password: authForm.password, portal: 'restaurant' };
+      const res = await apiRequest<{ token: string; user: SafeUser }>('restaurant', endpoint, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      });
+      setPortalToken('restaurant', res.token);
+      setUser(res.user);
+      showToast(`مرحبًا ${res.user.name}`);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'تعذر تسجيل الدخول.');
+    }
+  };
+
+  const handleLogout = async () => {
+    await apiRequest('restaurant', '/api/auth/logout', { method: 'POST' }).catch(() => {});
+    setPortalToken('restaurant', null);
+    setUser(null);
+    setData(null);
+  };
+
+  const updateOrderStatus = async (orderId: string, status: OrderStatus, reason?: string) => {
+    const destLabel: Record<OrderStatus, string> = {
+      received: 'جديدة / انتظار',
+      awaiting_confirmation: 'جديدة / انتظار',
+      accepted: 'مقبولة',
+      preparing: 'قيد التجهيز',
+      ready: 'جاهز',
+      out_for_delivery: 'في الطريق',
+      completed: 'مكتملة',
+      rejected: 'مرفوضة / ملغية',
+      cancelled: 'مرفوضة / ملغية',
+    };
+    try {
+      const res = await apiRequest<{ order: Order }>('restaurant', `/api/restaurant/orders/${orderId}/status`, {
+        method: 'POST',
+        body: JSON.stringify({
+          status,
+          prepMinutes: prepChoice[orderId] || undefined,
+          reason,
+        }),
+      });
+      if (res?.order) {
+        setData((prev) =>
+          prev
+            ? {
+                ...prev,
+                orders: prev.orders.map((o) => (o.id === orderId ? res.order : o)),
+              }
+            : prev
+        );
+      }
+      const orderNum = res?.order?.orderNumber || '';
+      showToast(
+        orderNum
+          ? `تم نقل الطلب ${orderNum} إلى خانة «${destLabel[status]}»`
+          : `تم نقل الطلب إلى خانة «${destLabel[status]}»`
+      );
+      loadDashboard();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'تعذر تحديث الحالة.');
+    }
+  };
+
+  const handleCreateMenuItem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiRequest('restaurant', '/api/restaurant/menu', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...menuForm,
+          basePrice: Number(menuForm.basePrice),
+          stockCount: Number(menuForm.stockCount),
+          prepMinutes: Number(menuForm.prepMinutes),
+        }),
+      });
+      setMenuForm({
+        name: '',
+        category: data?.foodCategories[0] || 'أطباق المشويات',
+        description: '',
+        basePrice: 180,
+        stockCount: 25,
+        prepMinutes: 25,
+        imageUrl: menuForm.imageUrl,
+      });
+      showToast('تم إضافة الصنف الجديد ويظهر الآن للعملاء.');
+      loadDashboard();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'تعذر إضافة الصنف.');
+    }
+  };
+
+  const handleDeleteMenuItem = async (id: string) => {
+    await apiRequest('restaurant', `/api/restaurant/menu/${id}`, { method: 'DELETE' });
+    showToast('تم حذف الصنف.');
+    loadDashboard();
+  };
+
+  const handleToggleItemAvailability = async (item: MenuItem) => {
+    await apiRequest('restaurant', `/api/restaurant/menu/${item.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ isAvailable: !item.isAvailable }),
+    });
+    loadDashboard();
+  };
+
+  const handleUpdateRestaurantMedia = async (patch: Partial<Restaurant>) => {
+    await apiRequest('restaurant', '/api/restaurant/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+    showToast('تم تحديث صور وهوية المطعم بنجاح.');
+    loadDashboard();
+  };
+
+  const handleToggleAcceptingOrders = async () => {
+    if (!data?.restaurant || togglingStatus) return;
+    const currentlyOpen = data.restaurant.acceptingOrders !== false;
+    const nextState = !currentlyOpen;
+    setTogglingStatus(true);
+    try {
+      const res = await apiRequest<{ restaurant: Restaurant }>('restaurant', '/api/restaurant/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ acceptingOrders: nextState }),
+      });
+      setData((prev) => (prev ? { ...prev, restaurant: res.restaurant } : prev));
+      showToast(
+        nextState
+          ? 'تم فتح المطعم — يستقبل الآن الطلبات الجديدة ويظهر كمفتوح للعملاء.'
+          : 'تم إغلاق المطعم مؤقتًا — لن يتمكن العملاء من إرسال طلبات جديدة الآن.'
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'تعذر تحديث حالة استقبال الطلبات.');
+    } finally {
+      setTogglingStatus(false);
+    }
+  };
+
+  const handleCreateBranch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiRequest('restaurant', '/api/restaurant/branches', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...branchForm,
+          deliveryFee: Number(branchForm.deliveryFee),
+          minOrder: Number(branchForm.minOrder),
+          prepMinutes: Number(branchForm.prepMinutes),
+          deliveryAreas: [branchForm.area],
+        }),
+      });
+      setBranchForm({
+        name: '',
+        city: 'القاهرة',
+        area: '',
+        address: '',
+        phone: '',
+        deliveryFee: 35,
+        minOrder: 120,
+        prepMinutes: 30,
+      });
+      showToast('تم إنشاء الفرع الجديد.');
+      loadDashboard();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'تعذر إضافة الفرع.');
+    }
+  };
+
+  const handleCreateEmployee = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiRequest('restaurant', '/api/restaurant/employees', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: empForm.name,
+          email: empForm.email,
+          phone: empForm.phone,
+          password: empForm.password,
+          role: empForm.role,
+          permissions: empForm.canFinance ? ['orders', 'menu', 'finance'] : ['orders', 'menu'],
+        }),
+      });
+      setEmpForm({
+        name: '',
+        email: '',
+        phone: '',
+        password: '',
+        role: 'restaurant_staff',
+        canFinance: false,
+      });
+      showToast('تم إنشاء حساب الموظف.');
+      loadDashboard();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'تعذر إضافة الموظف.');
+    }
+  };
+
+  const chartSeries = useMemo(() => {
+    if (!data) return [];
+    const base = [
+      { day: 'السبت', sales: 1420 },
+      { day: 'الأحد', sales: 1980 },
+      { day: 'الإثنين', sales: 1750 },
+      { day: 'الثلاثاء', sales: 2340 },
+      { day: 'الأربعاء', sales: 2890 },
+      { day: 'الخميس', sales: 3610 },
+      { day: 'اليوم', sales: Math.max(920, data.metrics.grossSales) },
+    ];
+    return base;
+  }, [data]);
+
+  const stageCounts = useMemo(() => {
+    const counts = {
+      pending: 0,
+      accepted: 0,
+      preparing: 0,
+      ready: 0,
+      out_for_delivery: 0,
+      completed: 0,
+      cancelled: 0,
+    };
+    if (!data) return counts;
+    for (const o of data.orders) {
+      if (o.status === 'received' || o.status === 'awaiting_confirmation') counts.pending++;
+      else if (o.status === 'accepted') counts.accepted++;
+      else if (o.status === 'preparing') counts.preparing++;
+      else if (o.status === 'ready') counts.ready++;
+      else if (o.status === 'out_for_delivery') counts.out_for_delivery++;
+      else if (o.status === 'completed') counts.completed++;
+      else if (o.status === 'rejected' || o.status === 'cancelled') counts.cancelled++;
+    }
+    return counts;
+  }, [data]);
+
+  const filteredOrders = useMemo(() => {
+    if (!data) return [];
+    return data.orders.filter((o) => {
+      if (orderFilter === 'pending' && !['received', 'awaiting_confirmation'].includes(o.status)) return false;
+      if (orderFilter === 'accepted' && o.status !== 'accepted') return false;
+      if (orderFilter === 'preparing' && o.status !== 'preparing') return false;
+      if (orderFilter === 'ready' && o.status !== 'ready') return false;
+      if (orderFilter === 'out_for_delivery' && o.status !== 'out_for_delivery') return false;
+      if (orderFilter === 'completed' && o.status !== 'completed') return false;
+      if (orderFilter === 'cancelled' && !['rejected', 'cancelled'].includes(o.status)) return false;
+      if (orderSearch.trim()) {
+        const q = orderSearch.trim().toLowerCase();
+        return o.orderNumber.toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q);
+      }
+      return true;
+    });
+  }, [data, orderFilter, orderSearch]);
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-[#121417] text-white flex items-center justify-center p-4">
+        <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-[#1A1D21] border border-white/10 shadow-2xl">
+          <div className="lg:col-span-5 relative hidden lg:block">
+            <ImageWithFallback
+              src="/src/assets/images/dish_mixed_grill_1797979192110.jpg"
+              alt="بوابة إدارة مطاعم مصر"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/25 p-8 flex flex-col justify-between">
+              <BrandMark inverted />
+              <div>
+                <h2 className="font-display font-extrabold text-2xl leading-snug">
+                  بوابة إدارة المطاعم المستقلة
+                </h2>
+                <p className="text-sm text-white/80 mt-2 leading-relaxed">
+                  استقبل طلباتك لحظيًا، ارفع صور وجباتك مباشرة من الهاتف أو الحاسوب، وتابع مبيعاتك وعمولاتك بشفافية كاملة.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 p-7 sm:p-10 bg-white text-[#111315] space-y-6">
+            <div className="lg:hidden">
+              <BrandMark />
+            </div>
+            <div>
+              <h1 className="font-display font-extrabold text-2xl">
+                {authMode === 'claim' ? 'تفعيل حساب مالك المطعم' : 'تسجيل الدخول لبوابة المطاعم'}
+              </h1>
+              <p className="text-sm text-[#5B5E63] mt-1">
+                بيانات كل مطعم معزولة بالكامل ومحمية بصلاحيات المستخدم.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-[#F1F0EC]">
+              <button
+                type="button"
+                onClick={() => setAuthMode('claim')}
+                className={`py-2 rounded-lg text-sm font-semibold cursor-pointer ${authMode === 'claim' ? 'bg-white shadow-xs' : 'text-[#5B5E63]'}`}
+              >
+                تفعيل حساب جديد
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthMode('login')}
+                className={`py-2 rounded-lg text-sm font-semibold cursor-pointer ${authMode === 'login' ? 'bg-white shadow-xs' : 'text-[#5B5E63]'}`}
+              >
+                دخول المالك / الموظف
+              </button>
+            </div>
+
+            <form onSubmit={handleAuth} className="space-y-3.5">
+              {authMode === 'claim' && (
+                <>
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-[#111315]">
+                      كود التفعيل الصادر من الإدارة *
+                    </label>
+                    <input
+                      required
+                      dir="ltr"
+                      placeholder="MM-XXXX-XXXX"
+                      value={authForm.accessCode}
+                      onChange={(e) => setAuthForm({ ...authForm, accessCode: e.target.value.toUpperCase() })}
+                      className="w-full h-11 rounded-xl border border-[#B85A14]/50 bg-[#FFFBF7] px-3.5 text-sm font-mono font-bold tracking-wider text-right"
+                    />
+                    <p className="text-[11px] text-[#5B5E63]">
+                      يتم التعرف على مطعمك تلقائيًا من كود التفعيل الصادر من إدارة مطاعم مصر (يُستخدم مرة واحدة).
+                    </p>
+                  </div>
+                  <input
+                    required
+                    placeholder="اسم مالك أو مدير المطعم"
+                    value={authForm.name}
+                    onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
+                    className="w-full h-11 rounded-xl border border-[#DBD8D0] px-3.5 text-sm"
+                  />
+                  <input
+                    placeholder="رقم الهاتف"
+                    value={authForm.phone}
+                    onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
+                    className="w-full h-11 rounded-xl border border-[#DBD8D0] px-3.5 text-sm"
+                  />
+                </>
+              )}
+              <input
+                required
+                type="email"
+                placeholder="البريد الإلكتروني"
+                value={authForm.email}
+                onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                className="w-full h-11 rounded-xl border border-[#DBD8D0] px-3.5 text-sm"
+              />
+              <input
+                required
+                type="password"
+                placeholder="كلمة المرور (٦ أحرف على الأقل)"
+                value={authForm.password}
+                onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                className="w-full h-11 rounded-xl border border-[#DBD8D0] px-3.5 text-sm"
+              />
+              {authError && (
+                <div className="rounded-xl bg-[#FEF2F2] text-[#B91C1C] px-3.5 py-2.5 text-xs font-medium">
+                  {authError}
+                </div>
+              )}
+              <button
+                type="submit"
+                className="w-full h-12 rounded-xl bg-[#111315] hover:bg-[#B85A14] text-white font-bold text-sm transition-colors cursor-pointer"
+              >
+                {authMode === 'claim' ? 'تفعيل ودخول لوحة المطعم' : 'دخول إلى اللوحة'}
+              </button>
+            </form>
+            <div className="pt-1">
+              <PWAInstallButton variant="card" label="تثبيت منصة المطاعم" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const navItems: Array<{ id: Section; label: string; icon: typeof LayoutDashboard }> = [
+    { id: 'overview', label: 'الملخص والأداء', icon: LayoutDashboard },
+    { id: 'orders', label: 'الطلبات الحية', icon: ClipboardList },
+    { id: 'menu', label: 'إدارة القائمة', icon: Utensils },
+    { id: 'media', label: 'صور المطعم', icon: ImageIcon },
+    { id: 'branches', label: 'الفروع والتوصيل', icon: Building2 },
+    { id: 'finance', label: 'المالية والتقارير', icon: Wallet },
+    { id: 'employees', label: 'الموظفون والصلاحيات', icon: Users },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F6F6F3] text-[#111315] flex flex-col lg:flex-row">
+      {/* Sidebar */}
+      <aside className="lg:w-64 bg-[#121417] text-white flex flex-col shrink-0 no-print">
+        <div className="p-5 border-b border-white/10">
+          <BrandMark inverted compact />
+          <div className="text-xs text-white/60 mt-2 truncate">{data?.restaurant.name}</div>
+        </div>
+        <nav className="p-3 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible no-scrollbar">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = section === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setSection(item.id)}
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active ? 'bg-[#B85A14] text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+        <div className="mt-auto hidden lg:block p-4 border-t border-white/10 space-y-2">
+          <div className="text-xs text-white/60 truncate">{user.name}</div>
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>تسجيل الخروج</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="min-h-16 bg-white border-b border-[#E4E2DC] px-4 sm:px-7 py-2 flex flex-wrap items-center justify-between gap-2.5 no-print">
+          <div className="min-w-0">
+            <h1 className="font-display font-bold text-base sm:text-lg text-[#111315] truncate">
+              {navItems.find((n) => n.id === section)?.label}
+            </h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {data?.restaurant && (
+              <div
+                role="group"
+                aria-label="حالة استقبال الطلبات"
+                className="inline-flex items-center p-0.5 rounded-lg border border-[#DBD8D0] bg-[#F6F6F3]"
+              >
+                <button
+                  type="button"
+                  disabled={togglingStatus || data.restaurant.acceptingOrders !== false}
+                  onClick={() => {
+                    if (data.restaurant.acceptingOrders === false) handleToggleAcceptingOrders();
+                  }}
+                  className={`h-8 px-2.5 rounded-md text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-default ${
+                    data.restaurant.acceptingOrders !== false
+                      ? 'bg-[#0F766E] text-white shadow-xs'
+                      : 'text-[#5B5E63] hover:text-[#0F766E]'
+                  }`}
+                >
+                  <Power className="w-3 h-3 shrink-0" />
+                  <span>مفتوح</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={togglingStatus || data.restaurant.acceptingOrders === false}
+                  onClick={() => {
+                    if (data.restaurant.acceptingOrders !== false) handleToggleAcceptingOrders();
+                  }}
+                  className={`h-8 px-2.5 rounded-md text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-default ${
+                    data.restaurant.acceptingOrders === false
+                      ? 'bg-[#B91C1C] text-white shadow-xs'
+                      : 'text-[#5B5E63] hover:text-[#B91C1C]'
+                  }`}
+                >
+                  <span>مغلق</span>
+                </button>
+              </div>
+            )}
+            <PWAInstallButton label="تثبيت منصة المطاعم" />
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((s) => !s)}
+              className={`h-9 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                soundEnabled ? 'border-[#0F766E] text-[#0F766E] bg-[#EDF7F5]' : 'border-[#DBD8D0] text-[#5B5E63]'
+              }`}
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{soundEnabled ? 'التنبيه الصوتي مفعل' : 'صامت'}</span>
+            </button>
+          </div>
+        </header>
+
+        <main className="p-5 sm:p-7 space-y-6 flex-1">
+          {!data ? (
+            <div className="h-64 rounded-2xl bg-[#EAE8E2] animate-pulse" />
+          ) : section === 'overview' ? (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  { label: 'إجمالي المبيعات', value: formatEgp(data.metrics.grossSales) },
+                  { label: 'طلبات بانتظار التأكيد', value: data.metrics.pendingOrders },
+                  { label: 'صافي مستحقات المطعم', value: formatEgp(data.metrics.netEarnings) },
+                  { label: 'متوسط قيمة الطلب', value: formatEgp(data.metrics.averageOrderValue) },
+                ].map((kpi) => (
+                  <div key={kpi.label} className="bg-white rounded-2xl border border-[#E4E2DC] p-5">
+                    <div className="text-xs text-[#5B5E63]">{kpi.label}</div>
+                    <div className="font-display font-extrabold text-2xl text-[#111315] tabular-nums mt-1.5">
+                      {kpi.value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E4E2DC] p-5 sm:p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="font-display font-bold text-lg">مبيعات الأسبوع (ج.م)</h2>
+                    <span className="text-xs text-[#5B5E63]">نسبة عمولة المنصة: {data.restaurant.commissionRate}٪</span>
+                  </div>
+                  <div className="h-72 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={chartSeries}>
+                        <defs>
+                          <linearGradient id="restSalesGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#B85A14" stopOpacity={0.28} />
+                            <stop offset="100%" stopColor="#B85A14" stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" />
+                        <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#5B5E63' }} />
+                        <YAxis tick={{ fontSize: 12, fill: '#5B5E63' }} />
+                        <Tooltip />
+                        <Area type="monotone" dataKey="sales" stroke="#B85A14" strokeWidth={2.5} fill="url(#restSalesGrad)" />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E4E2DC] p-5 sm:p-6 space-y-4">
+                  <h2 className="font-display font-bold text-lg">ملخص التشغيل</h2>
+                  <div className="divide-y divide-[#F0EFEA] text-sm">
+                    <div className="py-2.5 flex justify-between">
+                      <span className="text-[#5B5E63]">إجمالي الطلبات</span>
+                      <strong className="tabular-nums">{data.metrics.totalOrders}</strong>
+                    </div>
+                    <div className="py-2.5 flex justify-between">
+                      <span className="text-[#5B5E63]">الطلبات قيد التنفيذ</span>
+                      <strong className="tabular-nums text-[#B85A14]">{data.metrics.activeOrders}</strong>
+                    </div>
+                    <div className="py-2.5 flex justify-between">
+                      <span className="text-[#5B5E63]">الطلبات المكتملة</span>
+                      <strong className="tabular-nums text-[#0F766E]">{data.metrics.completedOrders}</strong>
+                    </div>
+                    <div className="py-2.5 flex justify-between">
+                      <span className="text-[#5B5E63]">الملغاة / المرفوضة</span>
+                      <strong className="tabular-nums text-[#B91C1C]">{data.metrics.cancelledOrders}</strong>
+                    </div>
+                    <div className="py-2.5 flex justify-between">
+                      <span className="text-[#5B5E63]">الرصيد المستحق</span>
+                      <strong className="tabular-nums">{formatEgp(data.metrics.outstandingBalance)}</strong>
+                    </div>
+                  </div>
+                  {data.metrics.lowStockItems > 0 && (
+                    <div className="rounded-xl bg-[#FFFBEB] text-[#92400E] px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0" />
+                      <span>تنبيه: {data.metrics.lowStockItems} أصناف أوشكت على النفاد</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : section === 'orders' ? (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-1.5 bg-white border border-[#E4E2DC] rounded-xl p-1 flex-wrap">
+                  {[
+                    { id: 'pending' as const, label: 'جديدة / انتظار', count: stageCounts.pending, activeBg: 'bg-[#B45309] text-white' },
+                    { id: 'accepted' as const, label: 'مقبولة', count: stageCounts.accepted, activeBg: 'bg-[#1E3A5F] text-white' },
+                    { id: 'preparing' as const, label: 'قيد التجهيز', count: stageCounts.preparing, activeBg: 'bg-[#B85A14] text-white' },
+                    { id: 'ready' as const, label: 'جاهز', count: stageCounts.ready, activeBg: 'bg-[#0F766E] text-white' },
+                    { id: 'out_for_delivery' as const, label: 'في الطريق', count: stageCounts.out_for_delivery, activeBg: 'bg-[#111315] text-white' },
+                    { id: 'completed' as const, label: 'مكتملة', count: stageCounts.completed, activeBg: 'bg-[#0F766E] text-white' },
+                    { id: 'cancelled' as const, label: 'مرفوضة / ملغية', count: stageCounts.cancelled, activeBg: 'bg-[#B91C1C] text-white' },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      onClick={() => setOrderFilter(f.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        orderFilter === f.id ? f.activeBg : 'text-[#5B5E63] hover:bg-[#F4F3EE]'
+                      }`}
+                    >
+                      <span>{f.label}</span>
+                      <span
+                        className={`min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold inline-flex items-center justify-center tabular-nums ${
+                          orderFilter === f.id ? 'bg-white/25 text-white' : 'bg-[#F0EFEA] text-[#111315]'
+                        }`}
+                      >
+                        {f.count}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <input
+                  value={orderSearch}
+                  onChange={(e) => setOrderSearch(e.target.value)}
+                  placeholder="بحث برقم الطلب أو اسم العميل..."
+                  className="h-10 w-64 rounded-xl border border-[#DBD8D0] bg-white px-3 text-sm"
+                />
+              </div>
+
+              <div className="space-y-4">
+                {filteredOrders.length === 0 && (
+                  <div className="bg-white rounded-2xl border border-[#E4E2DC] p-10 text-center space-y-1">
+                    <div className="font-display font-bold text-base text-[#111315]">
+                      لا توجد طلبات في هذه الخانة حاليًا
+                    </div>
+                    <div className="text-xs text-[#5B5E63]">
+                      عند تغيير حالة أي طلب سيُنقل تلقائيًا إلى الخانة المخصصة له.
+                    </div>
+                  </div>
+                )}
+                {filteredOrders.map((ord) => {
+                  const mins = elapsedMinutes(ord.createdAt);
+                  const delayed = !['completed', 'cancelled', 'rejected'].includes(ord.status) && mins > ord.estimatedPrepMinutes;
+                  return (
+                    <div key={ord.id} className="bg-white rounded-2xl border border-[#E4E2DC] p-5 space-y-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <div className="text-xs text-[#5B5E63] tabular-nums">
+                            {ord.orderNumber} · {formatDateTime(ord.createdAt)} · منذ {mins} دقيقة
+                            {delayed && <span className="text-[#B91C1C] font-bold mr-2">· طلب متأخر</span>}
+                          </div>
+                          <h3 className="font-display font-bold text-lg text-[#111315] mt-0.5">
+                            {ord.customerName} — {ord.customerPhone}
+                          </h3>
+                          <div className="text-xs text-[#5B5E63]">
+                            {ord.branchName} ·{' '}
+                            {ord.fulfillmentType === 'pickup' ? 'استلام من المطعم' : 'توصيل بواسطة المطعم'}
+                          </div>
+                          {ord.fulfillmentType === 'restaurant_delivery' && ord.address && (
+                            <div className="text-xs text-[#3C3F44] mt-1 leading-relaxed">
+                              <strong>عنوان التوصيل ({ord.address.label}):</strong> {ord.address.city} —{' '}
+                              {ord.address.area}، {ord.address.street}، مبنى {ord.address.building}
+                              {ord.address.apartment ? `، شقة ${ord.address.apartment}` : ''}
+                              {ord.address.notes ? ` (${ord.address.notes})` : ''}
+                            </div>
+                          )}
+                        </div>
+                        <div className="text-left">
+                          <div className={`text-sm font-bold ${STATUS_TONE[ord.status]}`}>
+                            {STATUS_LABELS_AR[ord.status]}
+                          </div>
+                          <div className="font-bold text-base tabular-nums mt-0.5">
+                            {formatEgp(ord.total)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="divide-y divide-[#F2F1EC] border-t border-b border-[#F0EFEA] py-2 text-sm">
+                        {ord.items.map((item) => (
+                          <div key={item.id} className="py-1.5 flex justify-between">
+                            <div>
+                              <strong className="tabular-nums">{item.quantity}×</strong> {item.name}
+                              {item.selectedOptions.length > 0 && (
+                                <span className="text-xs text-[#5B5E63] mr-2">
+                                  ({item.selectedOptions.map((o) => o.optionName).join('، ')})
+                                </span>
+                              )}
+                            </div>
+                            <span className="tabular-nums">{formatEgp(item.lineTotal)}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 no-print">
+                        {['received', 'awaiting_confirmation'].includes(ord.status) && (
+                          <>
+                            <select
+                              value={prepChoice[ord.id] || 30}
+                              onChange={(e) => setPrepChoice({ ...prepChoice, [ord.id]: Number(e.target.value) })}
+                              className="h-9 rounded-lg border border-[#DBD8D0] px-2 text-xs"
+                            >
+                              <option value={20}>٢٠ دقيقة</option>
+                              <option value={30}>٣٠ دقيقة</option>
+                              <option value={45}>٤٥ دقيقة</option>
+                              <option value={60}>٦٠ دقيقة</option>
+                            </select>
+                            <button
+                              onClick={() => updateOrderStatus(ord.id, 'accepted')}
+                              className="h-9 px-4 rounded-lg bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
+                            >
+                              قبول الطلب
+                            </button>
+                            <input
+                              placeholder="سبب الرفض..."
+                              value={rejectDraft[ord.id] || ''}
+                              onChange={(e) => setRejectDraft({ ...rejectDraft, [ord.id]: e.target.value })}
+                              className="h-9 rounded-lg border border-[#DBD8D0] px-2.5 text-xs w-40"
+                            />
+                            <button
+                              onClick={() => updateOrderStatus(ord.id, 'rejected', rejectDraft[ord.id] || 'ازدحام المطبخ حاليًا')}
+                              className="h-9 px-3 rounded-lg bg-[#FEF2F2] text-[#B91C1C] text-xs font-semibold cursor-pointer"
+                            >
+                              رفض
+                            </button>
+                          </>
+                        )}
+                        {ord.status === 'accepted' && (
+                          <button
+                            onClick={() => updateOrderStatus(ord.id, 'preparing')}
+                            className="h-9 px-4 rounded-lg bg-[#B85A14] text-white text-xs font-semibold cursor-pointer"
+                          >
+                            بدء التجهيز
+                          </button>
+                        )}
+                        {ord.status === 'preparing' && (
+                          <button
+                            onClick={() => updateOrderStatus(ord.id, 'ready')}
+                            className="h-9 px-4 rounded-lg bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
+                          >
+                            الطلب جاهز
+                          </button>
+                        )}
+                        {ord.status === 'ready' && ord.fulfillmentType === 'restaurant_delivery' && (
+                          <button
+                            onClick={() => updateOrderStatus(ord.id, 'out_for_delivery')}
+                            className="h-9 px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold cursor-pointer"
+                          >
+                            خرج للتوصيل بواسطة المطعم
+                          </button>
+                        )}
+                        {(ord.status === 'out_for_delivery' || (ord.status === 'ready' && ord.fulfillmentType === 'pickup')) && (
+                          <button
+                            onClick={() => updateOrderStatus(ord.id, 'completed')}
+                            className="h-9 px-4 rounded-lg bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
+                          >
+                            إكمال الطلب
+                          </button>
+                        )}
+                        <button
+                          onClick={() => window.print()}
+                          className="h-9 px-3 rounded-lg border border-[#DBD8D0] text-xs font-semibold inline-flex items-center gap-1.5 mr-auto cursor-pointer"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>طباعة الإيصال</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : section === 'menu' ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form
+                onSubmit={handleCreateMenuItem}
+                className="lg:col-span-5 bg-white rounded-2xl border border-[#E4E2DC] p-6 space-y-4 h-fit"
+              >
+                <h2 className="font-display font-bold text-xl">إضافة صنف جديد للقائمة</h2>
+                <input
+                  required
+                  placeholder="اسم الصنف"
+                  value={menuForm.name}
+                  onChange={(e) => setMenuForm({ ...menuForm, name: e.target.value })}
+                  className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <select
+                    value={menuForm.category}
+                    onChange={(e) => setMenuForm({ ...menuForm, category: e.target.value })}
+                    className="h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm bg-[#FAFAF8]"
+                  >
+                    {data.foodCategories.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                  <input
+                    required
+                    type="number"
+                    min={1}
+                    placeholder="السعر (ج.م)"
+                    value={menuForm.basePrice}
+                    onChange={(e) => setMenuForm({ ...menuForm, basePrice: Number(e.target.value) })}
+                    className="h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  placeholder="وصف الصنف والمكونات..."
+                  value={menuForm.description}
+                  onChange={(e) => setMenuForm({ ...menuForm, description: e.target.value })}
+                  className="w-full rounded-xl border border-[#DBD8D0] px-3 py-2 text-sm"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="المخزون"
+                    value={menuForm.stockCount}
+                    onChange={(e) => setMenuForm({ ...menuForm, stockCount: Number(e.target.value) })}
+                    className="h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm"
+                  />
+                  <input
+                    type="number"
+                    min={5}
+                    placeholder="وقت التحضير (د)"
+                    value={menuForm.prepMinutes}
+                    onChange={(e) => setMenuForm({ ...menuForm, prepMinutes: Number(e.target.value) })}
+                    className="h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm"
+                  />
+                </div>
+                <ImageUploader
+                  label="صورة الوجبة (تظهر مباشرة للعملاء)"
+                  value={menuForm.imageUrl}
+                  onChange={(url) => setMenuForm({ ...menuForm, imageUrl: url })}
+                />
+                <button
+                  type="submit"
+                  className="w-full h-11 rounded-xl bg-[#111315] hover:bg-[#B85A14] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>نشر الصنف في القائمة</span>
+                </button>
+              </form>
+
+              <div className="lg:col-span-7 space-y-3">
+                {data.menuItems.map((item) => (
+                  <div key={item.id} className="bg-white rounded-2xl border border-[#E4E2DC] p-4 flex items-center gap-4">
+                    <ImageWithFallback
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-20 h-20 rounded-xl object-cover shrink-0 bg-[#F1F0EC]"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs text-[#5B5E63]">
+                        {item.category} · المخزون: <span className="tabular-nums">{item.stockCount}</span>
+                      </div>
+                      <div className="font-display font-bold text-base truncate">{item.name}</div>
+                      <div className="text-sm font-bold text-[#B85A14] tabular-nums mt-0.5">
+                        {formatEgp(item.basePrice)}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={() => handleToggleItemAvailability(item)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                          item.isAvailable ? 'bg-[#EDF7F5] text-[#0F766E]' : 'bg-[#FEF2F2] text-[#B91C1C]'
+                        }`}
+                      >
+                        {item.isAvailable ? 'متاح' : 'متوقف'}
+                      </button>
+                      <button
+                        onClick={() => handleDeleteMenuItem(item.id)}
+                        className="p-2 rounded-lg text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                        aria-label="حذف"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : section === 'media' ? (
+            <div className="bg-white rounded-2xl border border-[#E4E2DC] p-6 space-y-6 max-w-3xl">
+              <div>
+                <h2 className="font-display font-bold text-xl">إدارة صور المطعم والشعار</h2>
+                <p className="text-sm text-[#5B5E63] mt-1">
+                  تُحفظ جميع الصور المرفوعة بشكل دائم على الخادم وتظهر تلقائيًا في صفحة مطعمك بتطبيق العملاء.
+                </p>
+              </div>
+              <ImageUploader
+                label="شعار المطعم"
+                value={data.restaurant.logoUrl}
+                onChange={(url) => handleUpdateRestaurantMedia({ logoUrl: url })}
+              />
+              <ImageUploader
+                label="صورة الغلاف الرئيسية"
+                value={data.restaurant.coverUrl}
+                onChange={(url) => handleUpdateRestaurantMedia({ coverUrl: url })}
+              />
+            </div>
+          ) : section === 'branches' ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form
+                onSubmit={handleCreateBranch}
+                className="lg:col-span-5 bg-white rounded-2xl border border-[#E4E2DC] p-6 space-y-3.5 h-fit"
+              >
+                <h2 className="font-display font-bold text-xl">إضافة فرع جديد</h2>
+                <p className="text-xs text-[#5B5E63]">يدير كل فرع رسوم التوصيل ومناطق الخدمة الخاصة به دون نظام سائقين مستقلين.</p>
+                <input
+                  required
+                  placeholder="اسم الفرع"
+                  value={branchForm.name}
+                  onChange={(e) => setBranchForm({ ...branchForm, name: e.target.value })}
+                  className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    required
+                    placeholder="المدينة"
+                    value={branchForm.city}
+                    onChange={(e) => setBranchForm({ ...branchForm, city: e.target.value })}
+                    className="h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm"
+                  />
+                  <input
+                    required
+                    placeholder="المنطقة"
+                    value={branchForm.area}
+                    onChange={(e) => setBranchForm({ ...branchForm, area: e.target.value })}
+                    className="h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm"
+                  />
+                </div>
+                <input
+                  required
+                  placeholder="العنوان الكامل"
+                  value={branchForm.address}
+                  onChange={(e) => setBranchForm({ ...branchForm, address: e.target.value })}
+                  className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="رسوم التوصيل"
+                    value={branchForm.deliveryFee}
+                    onChange={(e) => setBranchForm({ ...branchForm, deliveryFee: Number(e.target.value) })}
+                    className="h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="الحد الأدنى للطلب"
+                    value={branchForm.minOrder}
+                    onChange={(e) => setBranchForm({ ...branchForm, minOrder: Number(e.target.value) })}
+                    className="h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm"
+                  />
+                </div>
+                <button type="submit" className="w-full h-11 rounded-xl bg-[#111315] text-white text-sm font-bold cursor-pointer">
+                  إضافة الفرع
+                </button>
+              </form>
+
+              <div className="lg:col-span-7 space-y-4">
+                {data.restaurant.branches.map((br) => (
+                  <div key={br.id} className="bg-white rounded-2xl border border-[#E4E2DC] p-5 flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="font-display font-bold text-lg">{br.name}</h3>
+                      <p className="text-xs text-[#5B5E63] mt-1">{br.city} — {br.area} · {br.address}</p>
+                      <p className="text-xs text-[#5B5E63] mt-1">
+                        مناطق التوصيل: {br.deliveryAreas.join('، ')}
+                      </p>
+                      <div className="text-xs font-semibold text-[#111315] mt-2 tabular-nums">
+                        توصيل {formatEgp(br.deliveryFee)} · حد أدنى {formatEgp(br.minOrder)} · تحضير {br.prepMinutes} د
+                      </div>
+                    </div>
+                    <button
+                      onClick={async () => {
+                        await apiRequest('restaurant', `/api/restaurant/branches/${br.id}`, {
+                          method: 'PATCH',
+                          body: JSON.stringify({ isOpen: !br.isOpen }),
+                        });
+                        loadDashboard();
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 cursor-pointer ${
+                        br.isOpen ? 'bg-[#EDF7F5] text-[#0F766E]' : 'bg-[#FEF2F2] text-[#B91C1C]'
+                      }`}
+                    >
+                      {br.isOpen ? 'مفتوح' : 'مغلق'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : section === 'finance' ? (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-display font-bold text-xl">التقارير والكشوفات المالية</h2>
+                <div className="flex items-center gap-2 no-print">
+                  <button
+                    onClick={() =>
+                      exportCsv(
+                        `mat3am-masr-finance-${data.restaurant.slug}.csv`,
+                        ['التاريخ', 'نوع الحركة', 'رقم الطلب / المرجع', 'الإجمالي', 'عمولة المنصة', 'الصافي', 'الوسيلة', 'الحالة', 'البيان'],
+                        data.ledger.map((l) => [
+                          formatDateTime(l.createdAt),
+                          REST_LEDGER_LABELS[l.type] || l.type,
+                          l.orderNumber || l.referenceNumber || '-',
+                          l.grossAmount,
+                          l.commissionAmount,
+                          l.netAmount,
+                          l.paymentChannel ? REST_CHANNEL_LABELS[l.paymentChannel] : '-',
+                          l.reversedAt ? 'ملغي بقيد عكسي' : 'ساري',
+                          l.note,
+                        ])
+                      )
+                    }
+                    className="h-9 px-3.5 rounded-lg bg-[#111315] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>تصدير Excel (CSV)</span>
+                  </button>
+                  <button
+                    onClick={() => window.print()}
+                    className="h-9 px-3.5 rounded-lg border border-[#DBD8D0] bg-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>طباعة PDF</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="bg-white rounded-2xl border border-[#E4E2DC] p-5">
+                  <div className="text-xs text-[#5B5E63]">إجمالي المبيعات</div>
+                  <div className="font-display font-extrabold text-xl tabular-nums mt-1">{formatEgp(data.metrics.grossSales)}</div>
+                </div>
+                <div className="bg-white rounded-2xl border border-[#E4E2DC] p-5">
+                  <div className="text-xs text-[#5B5E63]">عمولات المنصة المستحقة</div>
+                  <div className="font-display font-extrabold text-xl text-[#B85A14] tabular-nums mt-1">{formatEgp(data.metrics.totalCommissions)}</div>
+                </div>
+                <div className="bg-white rounded-2xl border border-[#E4E2DC] p-5">
+                  <div className="text-xs text-[#5B5E63]">العمولات الموردة للمنصة</div>
+                  <div className="font-display font-extrabold text-xl text-[#0F766E] tabular-nums mt-1">{formatEgp(data.metrics.collectedCommissions || 0)}</div>
+                </div>
+                <div className="bg-white rounded-2xl border border-[#FECACA] bg-[#FEF2F2]/40 p-5">
+                  <div className="text-xs text-[#991B1B] font-semibold">المتبقي عليك للمنصة (COD)</div>
+                  <div className={`font-display font-extrabold text-xl tabular-nums mt-1 ${(data.metrics.commissionDue || 0) > 0 ? 'text-[#B91C1C]' : 'text-[#0F766E]'}`}>
+                    {formatEgp(data.metrics.commissionDue || 0)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-[#E4E2DC] overflow-x-auto">
+                <table className="w-full text-sm text-right">
+                  <thead className="bg-[#FAFAF8] text-xs text-[#5B5E63] border-b border-[#E4E2DC]">
+                    <tr>
+                      <th className="p-3.5">التاريخ</th>
+                      <th className="p-3.5">النوع</th>
+                      <th className="p-3.5">رقم الطلب / المرجع</th>
+                      <th className="p-3.5">المبلغ</th>
+                      <th className="p-3.5">الوسيلة</th>
+                      <th className="p-3.5">البيان</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F0EFEA]">
+                    {data.ledger.map((l) => {
+                      const amt =
+                        l.type === 'manual_collection'
+                          ? (l.commissionAmount > 0 ? l.commissionAmount : l.netAmount)
+                          : l.type === 'order_commission'
+                            ? l.commissionAmount
+                            : l.type === 'reversal'
+                              ? (l.commissionAmount !== 0 ? l.commissionAmount : l.netAmount)
+                              : l.netAmount;
+                      return (
+                        <tr key={l.id} className={l.reversedAt ? 'opacity-60 bg-[#FAFAFA]' : ''}>
+                          <td className="p-3.5 whitespace-nowrap text-xs">{formatDateTime(l.createdAt)}</td>
+                          <td className="p-3.5 text-xs whitespace-nowrap">
+                            <span className="font-bold">{REST_LEDGER_LABELS[l.type] || l.type}</span>
+                            {l.reversedAt && <div className="text-[10px] text-[#B91C1C] font-bold">مُلغى بقيد عكسي</div>}
+                          </td>
+                          <td className="p-3.5 tabular-nums text-xs">{l.orderNumber || l.referenceNumber || '—'}</td>
+                          <td className="p-3.5 tabular-nums text-xs">
+                            <div className={`font-bold ${amt < 0 ? 'text-[#B91C1C]' : l.type === 'manual_collection' ? 'text-[#0F766E]' : 'text-[#111315]'}`}>
+                              {formatEgp(amt)}
+                            </div>
+                            {l.type === 'order_commission' && (
+                              <div className="text-[10px] text-[#5B5E63]">صافي المطعم: {formatEgp(l.netAmount)}</div>
+                            )}
+                          </td>
+                          <td className="p-3.5 text-xs text-[#5B5E63]">
+                            {l.paymentChannel ? REST_CHANNEL_LABELS[l.paymentChannel] : l.orderNumber ? 'طلب تلقائي' : '—'}
+                          </td>
+                          <td className={`p-3.5 text-xs text-[#5B5E63] ${l.reversedAt ? 'line-through' : ''}`}>{l.note}</td>
+                        </tr>
+                      );
+                    })}
+                    {data.ledger.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="p-8 text-center text-xs text-[#5B5E63]">
+                          لا توجد حركات مالية مسجلة حتى الآن.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form
+                onSubmit={handleCreateEmployee}
+                className="lg:col-span-5 bg-white rounded-2xl border border-[#E4E2DC] p-6 space-y-3.5 h-fit"
+              >
+                <h2 className="font-display font-bold text-xl">إضافة موظف جديد</h2>
+                <input required placeholder="اسم الموظف" value={empForm.name} onChange={(e) => setEmpForm({ ...empForm, name: e.target.value })} className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm" />
+                <input required type="email" placeholder="البريد الإلكتروني" value={empForm.email} onChange={(e) => setEmpForm({ ...empForm, email: e.target.value })} className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm" />
+                <input required placeholder="رقم الهاتف" value={empForm.phone} onChange={(e) => setEmpForm({ ...empForm, phone: e.target.value })} className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm" />
+                <input required type="password" placeholder="كلمة المرور" value={empForm.password} onChange={(e) => setEmpForm({ ...empForm, password: e.target.value })} className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm" />
+                <select value={empForm.role} onChange={(e) => setEmpForm({ ...empForm, role: e.target.value as 'restaurant_manager' | 'restaurant_staff' })} className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm bg-[#FAFAF8]">
+                  <option value="restaurant_staff">موظف تشغيل وطلبات</option>
+                  <option value="restaurant_manager">مدير فرع</option>
+                </select>
+                <label className="flex items-center gap-2 text-xs text-[#3C3F44]">
+                  <input type="checkbox" checked={empForm.canFinance} onChange={(e) => setEmpForm({ ...empForm, canFinance: e.target.checked })} />
+                  <span>السماح بالاطلاع على التقارير المالية</span>
+                </label>
+                <button type="submit" className="w-full h-11 rounded-xl bg-[#111315] text-white text-sm font-bold cursor-pointer">
+                  إنشاء الحساب
+                </button>
+              </form>
+
+              <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E4E2DC] divide-y divide-[#F0EFEA] h-fit">
+                {data.employees.map((emp) => (
+                  <div key={emp.id} className="p-4 flex items-center justify-between">
+                    <div>
+                      <div className="font-bold text-sm">{emp.name}</div>
+                      <div className="text-xs text-[#5B5E63]">{emp.email} · {emp.phone}</div>
+                    </div>
+                    <span className="text-xs font-semibold text-[#B85A14]">
+                      {emp.role === 'restaurant_owner' ? 'مالك المطعم' : emp.role === 'restaurant_manager' ? 'مدير' : 'موظف'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#111315] text-white text-sm font-semibold shadow-xl animate-slide-up whitespace-nowrap">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+========================================================================
+FILE: restaurant-platform/src/components/BrandMark.tsx
+========================================================================
+export function BrandMark({
+  inverted = false,
+  compact = false,
+}: {
+  inverted?: boolean;
+  compact?: boolean;
+}) {
+  return (
+    <span className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 select-none">
+      <svg
+        width={compact ? 30 : 34}
+        height={compact ? 30 : 34}
+        viewBox="0 0 40 40"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        className="shrink-0"
+      >
+        <rect
+          width="40"
+          height="40"
+          rx="10"
+          fill={inverted ? '#FFFFFF' : '#111315'}
+        />
+        <path
+          d="M11 26.5C11 19.6 15.03 14.5 20 14.5C24.97 14.5 29 19.6 29 26.5"
+          stroke="#B85A14"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M15.5 26.5C15.5 23.2 17.51 20.5 20 20.5C22.49 20.5 24.5 23.2 24.5 26.5"
+          stroke={inverted ? '#111315' : '#FFFFFF'}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <circle cx="20" cy="10.5" r="2.2" fill="#B85A14" />
+        <line
+          x1="9"
+          y1="29.5"
+          x2="31"
+          y2="29.5"
+          stroke={inverted ? '#111315' : '#FFFFFF'}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      </svg>
+      <span
+        className={`font-display font-extrabold tracking-tight ${
+          compact ? 'text-lg' : 'text-xl'
+        } ${inverted ? 'text-white' : 'text-[#111315]'}`}
+      >
+        مطاعم مصر
+      </span>
+    </span>
+  );
+}
+
+
+========================================================================
+FILE: restaurant-platform/src/components/DemoBanner.tsx
+========================================================================
+import { useState } from 'react';
+import { FlaskConical, RotateCcw } from 'lucide-react';
+import { isDemoClient } from '../lib/api.ts';
+
+export function DemoBanner({ activePortal }: { activePortal: 'customer' | 'restaurant' | 'admin' }) {
+  const [resetting, setResetting] = useState(false);
+
+  if (!isDemoClient()) return null;
+
+  const handleReset = async () => {
+    setResetting(true);
+    try {
+      await fetch('/demo-api/demo/reset', { method: 'POST' });
+      window.location.reload();
+    } finally {
+      setResetting(false);
+    }
+  };
+
+  return (
+    <div className="sticky top-0 z-50 bg-[#111315] text-white border-b border-white/10 text-xs no-print">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2 font-bold">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#B45309] text-white">
+            <FlaskConical className="w-3.5 h-3.5" />
+            نسخة تجريبية معزولة
+          </span>
+          <span className="hidden sm:inline text-white/75 font-normal">
+            أي تعديل هنا لا يؤثر على النسخة الأساسية
+          </span>
+        </div>
+
+        <nav className="flex items-center gap-1.5 flex-wrap">
+          <a
+            href="/demo"
+            className="px-2.5 py-1 rounded-md text-white/85 hover:text-white hover:bg-white/10 transition font-medium"
+          >
+            مركز التجربة
+          </a>
+          <a
+            href="/demo/customer"
+            className={`px-2.5 py-1 rounded-md transition font-bold ${
+              activePortal === 'customer'
+                ? 'bg-[#B85A14] text-white'
+                : 'text-white/80 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            العميل
+          </a>
+          <a
+            href="/demo/restaurant"
+            className={`px-2.5 py-1 rounded-md transition font-bold ${
+              activePortal === 'restaurant'
+                ? 'bg-[#0F766E] text-white'
+                : 'text-white/80 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            المطعم
+          </a>
+          <a
+            href="/demo/admin"
+            className={`px-2.5 py-1 rounded-md transition font-bold ${
+              activePortal === 'admin'
+                ? 'bg-white text-[#111315]'
+                : 'text-white/80 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            الإدارة
+          </a>
+          <button
+            type="button"
+            disabled={resetting}
+            onClick={handleReset}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-white/20 text-white/90 hover:bg-white/10 disabled:opacity-50 transition font-medium cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            {resetting ? 'جاري الضبط...' : 'إعادة ضبط'}
+          </button>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+
+========================================================================
+FILE: restaurant-platform/src/components/ImageWithFallback.tsx
+========================================================================
+import { UtensilsCrossed } from 'lucide-react';
+import { useState } from 'react';
+
+export function ImageWithFallback({
+  src,
+  alt,
+  className = '',
+  containerClassName = '',
+}: {
+  src?: string;
+  alt: string;
+  className?: string;
+  containerClassName?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return (
+      <div
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#F1EFEA] via-[#E9E5DC] to-[#DFD9CC] text-[#7D7568] ${containerClassName || className}`}
+        role="img"
+        aria-label={alt}
+      >
+        <UtensilsCrossed className="w-7 h-7 opacity-60 mb-1.5" strokeWidth={1.6} />
+        <span className="text-xs font-medium px-3 text-center line-clamp-1">{alt}</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className={className}
+      loading="lazy"
+    />
+  );
+}
+
+
+========================================================================
+FILE: restaurant-platform/src/components/PWAInstallButton.tsx
+========================================================================
+import { useEffect, useState } from 'react';
+import { Download, Smartphone, X } from 'lucide-react';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
+export function PWAInstallButton({
+  label = 'تثبيت منصة المطاعم',
+  variant = 'inline',
+}: {
+  label?: string;
+  variant?: 'inline' | 'card';
+}) {
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+  const [isIOS, setIsIOS] = useState(false);
+  const [showIOSGuide, setShowIOSGuide] = useState(false);
+
+  useEffect(() => {
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIsInstalled(isStandalone);
+
+    const ua = window.navigator.userAgent.toLowerCase();
+    setIsIOS(/iphone|ipad|ipod/.test(ua));
+
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  if (isInstalled) return null;
+
+  const handleInstall = async () => {
+    if (!deferredPrompt) return;
+    await deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+    }
+  };
+
+  if (deferredPrompt) {
+    if (variant === 'card') {
+      return (
+        <button
+          type="button"
+          onClick={handleInstall}
+          className="w-full inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-[#DBD8D0] bg-[#F4F3EE] hover:bg-[#E7E5DC] text-[#111315] text-sm font-bold transition cursor-pointer"
+        >
+          <Download className="w-4 h-4 shrink-0 text-[#0F766E]" />
+          <span>{label}</span>
+        </button>
+      );
+    }
+    return (
+      <button
+        type="button"
+        onClick={handleInstall}
+        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white text-xs font-bold whitespace-nowrap transition cursor-pointer"
+      >
+        <Download className="w-3.5 h-3.5 shrink-0" />
+        <span>{label}</span>
+      </button>
+    );
+  }
+
+  if (isIOS) {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setShowIOSGuide(true)}
+          className={
+            variant === 'card'
+              ? 'w-full inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-[#DBD8D0] bg-[#F4F3EE] hover:bg-[#E7E5DC] text-[#111315] text-sm font-bold transition cursor-pointer'
+              : 'inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#DBD8D0] bg-white text-[#111315] text-xs font-bold whitespace-nowrap cursor-pointer'
+          }
+        >
+          <Smartphone className="w-3.5 h-3.5 shrink-0 text-[#0F766E]" />
+          <span>{label}</span>
+        </button>
+        {showIOSGuide && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display font-extrabold text-base text-[#111315]">
+                  تثبيت «منصة المطاعم» على iPhone
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowIOSGuide(false)}
+                  className="p-1 rounded-lg hover:bg-[#F4F3EE] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <ol className="text-sm text-[#3C3F44] space-y-2 list-decimal list-inside leading-relaxed">
+                <li>
+                  اضغط زر <strong>المشاركة (Share)</strong> أسفل Safari.
+                </li>
+                <li>
+                  اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.
+                </li>
+                <li>
+                  اضغط <strong>إضافة</strong> لتظهر أيقونة «منصة المطاعم» على تليفونك.
+                </li>
+              </ol>
+              <button
+                type="button"
+                onClick={() => setShowIOSGuide(false)}
+                className="w-full h-10 rounded-xl bg-[#0F766E] text-white text-sm font-bold cursor-pointer"
+              >
+                حسنًا
+              </button>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  return null;
+}
+
+
+========================================================================
+FILE: restaurant-platform/src/index.css
+========================================================================
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cairo", "Tajawal", sans-serif;
+  --font-body: "Tajawal", "Cairo", sans-serif;
+  --color-brand: #b85a14;
+  --color-brand-dark: #94450b;
+  --color-brand-soft: #fcf3eb;
+  --color-obsidian: #111315;
+  --color-canvas: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-line: #e4e2dc;
+  --color-muted: #5b5e63;
+  --color-nile: #0f766e;
+  --color-nile-soft: #edf7f5;
+  --color-crimson: #b91c1c;
+  --color-crimson-soft: #fef2f2;
+  --color-ochre: #b45309;
+  --color-ochre-soft: #fffbeb;
+}
+
+@layer base {
+  html {
+    direction: rtl;
+    font-family: var(--font-body);
+    color: var(--color-obsidian);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    font-family: inherit;
+  }
+
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-slide-up {
+  animation: slideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 200ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-up, .animate-fade-in {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+
+========================================================================
+FILE: restaurant-platform/src/lib/api.ts
+========================================================================
+const memoryTokens = new Map<string, string>();
+
+export function setPortalToken(portal: 'customer' | 'restaurant' | 'admin', token: string | null): void {
+  if (token) {
+    memoryTokens.set(portal, token);
+  } else {
+    memoryTokens.delete(portal);
+  }
+}
+
+export function getPortalToken(portal: 'customer' | 'restaurant' | 'admin'): string | null {
+  return memoryTokens.get(portal) || null;
+}
+
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export function isDemoClient(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/demo' || window.location.pathname.startsWith('/demo/'))
+  );
+}
+
+function resolveApiUrl(url: string): string {
+  if (isDemoClient() && (url === '/api' || url.startsWith('/api/'))) {
+    return '/demo-api' + url.slice('/api'.length);
+  }
+  return url;
+}
+
+export async function apiRequest<T>(
+  portal: 'customer' | 'restaurant' | 'admin',
+  url: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const token = getPortalToken(portal);
+  const headers = new Headers(options.headers || {});
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (!(options.body instanceof FormData) && options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const res = await fetch(resolveApiUrl(url), { ...options, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ApiError(
+      data?.error || 'حدث خطأ غير متوقع أثناء الاتصال بالخادم.',
+      res.status,
+      data?.code
+    );
+  }
+  return data as T;
+}
+
+export function connectRealtimeSocket(
+  params: { channel: 'customer' | 'restaurant' | 'admin'; restaurantId?: string; userId?: string },
+  onEvent: (event: string, payload: unknown) => void
+): () => void {
+  let closed = false;
+  let socket: WebSocket | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const scheduleReconnect = () => {
+    if (closed) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      void connect();
+    }, 3000);
+  };
+
+  const connect = async () => {
+    if (closed) return;
+    const token = getPortalToken(params.channel);
+    if (!token) return;
+
+    let ticket: string;
+    try {
+      const res = await apiRequest<{ ticket: string }>(params.channel, '/api/ws-ticket', {
+        method: 'POST',
+      });
+      ticket = res.ticket;
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        return;
+      }
+      scheduleReconnect();
+      return;
+    }
+
+    if (closed) return;
+    const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const q = new URLSearchParams({ ticket });
+    socket = new WebSocket(`${proto}://${window.location.host}/ws?${q.toString()}`);
+
+    socket.onmessage = (evt) => {
+      try {
+        const msg = JSON.parse(evt.data);
+        if (msg?.event) onEvent(msg.event, msg.payload);
+      } catch {
+        // Ignore malformed packets
+      }
+    };
+
+    socket.onclose = (evt) => {
+      if (closed) return;
+      if (evt.code === 4001 && !getPortalToken(params.channel)) return;
+      scheduleReconnect();
+    };
+  };
+
+  void connect();
+
+  return () => {
+    closed = true;
+    if (timer) clearTimeout(timer);
+    if (socket && socket.readyState <= WebSocket.OPEN) {
+      socket.close();
+    }
+  };
+}
+
+
+========================================================================
+FILE: restaurant-platform/src/lib/format.ts
+========================================================================
+import type { OrderStatus } from '../../../shared-backend/types.ts';
+
+export function formatEgp(value: number): string {
+  const formatted = new Intl.NumberFormat('ar-EG', {
+    minimumFractionDigits: value % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+  return `${formatted} ج.م`;
+}
+
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat('ar-EG').format(value);
+}
+
+export function formatTime(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat('ar-EG', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(iso));
+  } catch {
+    return '';
+  }
+}
+
+export function formatDateTime(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat('ar-EG', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(iso));
+  } catch {
+    return '';
+  }
+}
+
+export function elapsedMinutes(iso: string): number {
+  const diffMs = Date.now() - new Date(iso).getTime();
+  return Math.max(0, Math.floor(diffMs / 60000));
+}
+
+export const STATUS_LABELS_AR: Record<OrderStatus, string> = {
+  received: 'تم استلام الطلب',
+  awaiting_confirmation: 'في انتظار تأكيد المطعم',
+  accepted: 'تم قبول الطلب',
+  preparing: 'جارٍ تجهيز الطلب',
+  ready: 'الطلب جاهز',
+  out_for_delivery: 'خرج للتوصيل بواسطة المطعم',
+  completed: 'تم إكمال الطلب',
+  cancelled: 'تم إلغاء الطلب',
+  rejected: 'تم رفض الطلب',
+};
+
+export const STATUS_TONE: Record<OrderStatus, string> = {
+  received: 'text-[#1E3A5F]',
+  awaiting_confirmation: 'text-[#B45309]',
+  accepted: 'text-[#0F766E]',
+  preparing: 'text-[#B85A14]',
+  ready: 'text-[#0F766E]',
+  out_for_delivery: 'text-[#1E3A5F]',
+  completed: 'text-[#0F766E]',
+  cancelled: 'text-[#B91C1C]',
+  rejected: 'text-[#B91C1C]',
+};
+
+export const TRACKING_STEPS: OrderStatus[] = [
+  'received',
+  'awaiting_confirmation',
+  'accepted',
+  'preparing',
+  'ready',
+  'out_for_delivery',
+  'completed',
+];
+
+export function playOrderChime(): void {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = [587.33, 880];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.14 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.14);
+      osc.stop(ctx.currentTime + idx * 0.14 + 0.4);
+    });
+  } catch {
+    // Ignore autoplay errors silently
+  }
+}
+
+export function exportCsv(filename: string, headers: string[], rows: Array<Array<string | number>>): void {
+  const bom = '\uFEFF';
+  const escape = (val: string | number) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  const csv = bom + [headers.map(escape).join(','), ...rows.map((r) => r.map(escape).join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+
+========================================================================
+FILE: restaurant-platform/src/main.tsx
+========================================================================
+import { createRoot } from 'react-dom/client';
+import { DemoBanner } from './components/DemoBanner.tsx';
+import { RestaurantApp } from './RestaurantApp.tsx';
+import './index.css';
+
+if (
+  'serviceWorker' in navigator &&
+  window.location.pathname.startsWith('/restaurant')
+) {
+  window.addEventListener('load', async () => {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for (const reg of regs) {
+        const regPath = new URL(reg.scope).pathname;
+        if (regPath === '/') {
+          await reg.unregister();
+        }
+      }
+    } catch {
+      // ignore
+    }
+    navigator.serviceWorker.register('/restaurant-sw.js', { scope: '/restaurant' }).catch(() => {});
+  });
+}
+
+createRoot(document.getElementById('root')!).render(
+  <>
+    <DemoBanner activePortal="restaurant" />
+    <RestaurantApp />
+  </>
+);
+
+
+========================================================================
+FILE: restaurant-platform/tsconfig.json
+========================================================================
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": ["src"]
+}
+
+
+========================================================================
+FILE: restaurant-platform/vite.config.ts
+========================================================================
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, 'src'),
+    },
+  },
+  server: {
+    port: 3001,
+    proxy: {
+      '/api': 'http://127.0.0.1:3000',
+      '/uploads': 'http://127.0.0.1:3000',
+      '/src/assets/images': 'http://127.0.0.1:3000',
+      '/ws': { target: 'ws://127.0.0.1:3000', ws: true },
+    },
+  },
+});
+
+
+========================================================================
+FILE: shared-backend/auth.ts
+========================================================================
+import crypto from 'crypto';
+import fs from 'fs';
+import { isDemoMode, SESSIONS_FILE, writeFileAtomic, type DbMode } from './store.ts';
+import type { SafeUser, UserRecord } from './types.ts';
+
+export function hashPassword(password: string, existingSalt?: string): { hash: string; salt: string } {
+  const salt = existingSalt || crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return { hash, salt };
+}
+
+export function verifyPassword(password: string, storedHash: string, storedSalt: string): boolean {
+  const derived = crypto.scryptSync(password, storedSalt, 64);
+  const stored = Buffer.from(storedHash, 'hex');
+  if (derived.length !== stored.length) return false;
+  return crypto.timingSafeEqual(derived, stored);
+}
+
+export function safeStringEqual(a: string, b: string): boolean {
+  const hashA = crypto.createHash('sha256').update(a, 'utf8').digest();
+  const hashB = crypto.createHash('sha256').update(b, 'utf8').digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+export function getConfiguredAdminEnv(): { email: string; passcode: string } | null {
+  const rawEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase() || '';
+  const rawPasscode = process.env.ADMIN_PASSCODE?.trim() || '';
+  if (!rawEmail || !rawPasscode) return null;
+  return { email: rawEmail, passcode: rawPasscode };
+}
+
+export function verifyAdminEnvCredentials(email: string, passcode: string): boolean {
+  const configured = getConfiguredAdminEnv();
+  if (!configured) return false;
+  const emailNormalized = email.trim().toLowerCase();
+  const passcodeNormalized = passcode.trim();
+  const emailMatches = safeStringEqual(emailNormalized, configured.email);
+  const passcodeMatches = safeStringEqual(passcodeNormalized, configured.passcode);
+  return emailMatches && passcodeMatches;
+}
+
+export function sanitizeUser(user: UserRecord): SafeUser {
+  const { passwordHash: _h, passwordSalt: _s, ...safe } = user;
+  return safe;
+}
+
+export interface SessionEntry {
+  userId: string;
+  role: UserRecord['role'];
+  restaurantId?: string;
+  mode: DbMode;
+  createdAt: number;
+  expiresAt: number;
+}
+
+export type WsChannel = 'customer' | 'restaurant' | 'admin';
+
+export interface WsTicketEntry {
+  sessionToken: string;
+  sessionTokenHash: string;
+  userId: string;
+  role: UserRecord['role'];
+  restaurantId?: string;
+  mode: DbMode;
+  channel: WsChannel;
+  expiresAt: number;
+}
+
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
+const WS_TICKET_TTL_MS = 1000 * 60; // 60 seconds, single-use
+// Keyed by SHA-256 hash of raw Bearer token so raw tokens are never stored on disk
+const sessions = new Map<string, SessionEntry>();
+const wsTickets = new Map<string, WsTicketEntry>();
+let sessionsLoaded = false;
+
+function hashToken(token: string): string {
+  return crypto.createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+function currentMode(): DbMode {
+  return isDemoMode() ? 'demo' : 'live';
+}
+
+function isValidStoredSession(entry: unknown): entry is SessionEntry {
+  if (!entry || typeof entry !== 'object') return false;
+  const e = entry as Record<string, unknown>;
+  return (
+    typeof e.userId === 'string' &&
+    e.userId.length > 0 &&
+    typeof e.role === 'string' &&
+    (e.mode === 'live' || e.mode === 'demo') &&
+    typeof e.createdAt === 'number' &&
+    typeof e.expiresAt === 'number'
+  );
+}
+
+function saveSessionsToDisk(): void {
+  const now = Date.now();
+  const payload: Record<string, SessionEntry> = {};
+  for (const [tokenHash, entry] of sessions.entries()) {
+    if (now <= entry.expiresAt) {
+      payload[tokenHash] = entry;
+    } else {
+      sessions.delete(tokenHash);
+    }
+  }
+  try {
+    writeFileAtomic(SESSIONS_FILE, JSON.stringify({ version: 1, sessions: payload }, null, 2), 0o600);
+  } catch (err) {
+    console.error('[sessions] Failed to persist sessions file:', err instanceof Error ? err.message : err);
+  }
+}
+
+export function loadSessionsFromDisk(): void {
+  sessions.clear();
+  sessionsLoaded = true;
+  if (!fs.existsSync(SESSIONS_FILE)) return;
+  try {
+    const raw = fs.readFileSync(SESSIONS_FILE, 'utf8');
+    const parsed = JSON.parse(raw) as { version?: number; sessions?: Record<string, unknown> };
+    const stored = parsed?.sessions && typeof parsed.sessions === 'object' ? parsed.sessions : {};
+    const now = Date.now();
+    let pruned = false;
+    for (const [tokenHash, entry] of Object.entries(stored)) {
+      if (!/^[a-f0-9]{64}$/.test(tokenHash) || !isValidStoredSession(entry)) {
+        pruned = true;
+        continue;
+      }
+      if (now > entry.expiresAt) {
+        pruned = true;
+        continue;
+      }
+      sessions.set(tokenHash, entry);
+    }
+    if (pruned) saveSessionsToDisk();
+  } catch (err) {
+    console.error('[sessions] Failed to load sessions file:', err instanceof Error ? err.message : err);
+  }
+}
+
+function ensureSessionsLoaded(): void {
+  if (!sessionsLoaded) {
+    loadSessionsFromDisk();
+  }
+}
+
+// Initialize immediately on module load
+loadSessionsFromDisk();
+
+function resolveChannelForRole(role: UserRecord['role']): WsChannel {
+  if (role === 'admin') return 'admin';
+  if (role === 'restaurant_owner' || role === 'restaurant_manager' || role === 'restaurant_staff') {
+    return 'restaurant';
+  }
+  return 'customer';
+}
+
+function pruneExpiredWsTickets(): void {
+  const now = Date.now();
+  for (const [ticket, entry] of wsTickets.entries()) {
+    if (now > entry.expiresAt) {
+      wsTickets.delete(ticket);
+    }
+  }
+}
+
+export function issueSession(user: UserRecord): string {
+  ensureSessionsLoaded();
+  const mode = currentMode();
+  const token = `${mode}_${crypto.randomBytes(32).toString('hex')}`;
+  const tokenHash = hashToken(token);
+  const now = Date.now();
+  sessions.set(tokenHash, {
+    userId: user.id,
+    role: user.role,
+    restaurantId: user.restaurantId,
+    mode,
+    createdAt: now,
+    expiresAt: now + SESSION_TTL_MS,
+  });
+  saveSessionsToDisk();
+  return token;
+}
+
+export function getSession(token?: string | null): SessionEntry | null {
+  ensureSessionsLoaded();
+  if (!token) return null;
+  const tokenHash = hashToken(token);
+  const entry = sessions.get(tokenHash);
+  if (!entry) return null;
+  if (entry.mode !== currentMode()) return null;
+  if (Date.now() > entry.expiresAt) {
+    sessions.delete(tokenHash);
+    saveSessionsToDisk();
+    return null;
+  }
+  return entry;
+}
+
+export function getSessionAnyMode(token?: string | null): SessionEntry | null {
+  ensureSessionsLoaded();
+  if (!token) return null;
+  const tokenHash = hashToken(token);
+  const entry = sessions.get(tokenHash);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    sessions.delete(tokenHash);
+    saveSessionsToDisk();
+    return null;
+  }
+  return entry;
+}
+
+export function issueWsTicket(sessionToken: string): { ticket: string; channel: WsChannel; expiresInSeconds: number } | null {
+  pruneExpiredWsTickets();
+  const session = getSession(sessionToken);
+  if (!session) return null;
+  const channel = resolveChannelForRole(session.role);
+  if (channel === 'restaurant' && !session.restaurantId) {
+    return null;
+  }
+  const ticket = `wst_${crypto.randomBytes(24).toString('hex')}`;
+  wsTickets.set(ticket, {
+    sessionToken,
+    sessionTokenHash: hashToken(sessionToken),
+    userId: session.userId,
+    role: session.role,
+    restaurantId: session.restaurantId,
+    mode: session.mode,
+    channel,
+    expiresAt: Date.now() + WS_TICKET_TTL_MS,
+  });
+  return { ticket, channel, expiresInSeconds: WS_TICKET_TTL_MS / 1000 };
+}
+
+export function consumeWsTicket(ticket?: string | null): WsTicketEntry | null {
+  pruneExpiredWsTickets();
+  if (!ticket || !ticket.startsWith('wst_')) return null;
+  const entry = wsTickets.get(ticket);
+  if (!entry) return null;
+  // Single-use: delete immediately on first attempt
+  wsTickets.delete(ticket);
+  if (Date.now() > entry.expiresAt) return null;
+  // Verify the backing session is still valid
+  const activeSession = getSessionAnyMode(entry.sessionToken);
+  if (!activeSession || activeSession.mode !== entry.mode) return null;
+  return entry;
+}
+
+export function revokeSession(token?: string | null): void {
+  ensureSessionsLoaded();
+  if (!token) return;
+  const tokenHash = hashToken(token);
+  const entry = sessions.get(tokenHash);
+  if (entry && entry.mode === currentMode()) {
+    sessions.delete(tokenHash);
+    for (const [ticket, tEntry] of wsTickets.entries()) {
+      if (tEntry.sessionTokenHash === tokenHash) {
+        wsTickets.delete(ticket);
+      }
+    }
+    saveSessionsToDisk();
+  }
+}
+
+export function revokeAllDemoSessions(): void {
+  ensureSessionsLoaded();
+  let changed = false;
+  for (const [tokenHash, entry] of sessions.entries()) {
+    if (entry.mode === 'demo') {
+      sessions.delete(tokenHash);
+      changed = true;
+    }
+  }
+  for (const [ticket, tEntry] of wsTickets.entries()) {
+    if (tEntry.mode === 'demo') {
+      wsTickets.delete(ticket);
+    }
+  }
+  if (changed) saveSessionsToDisk();
+}
+
+export function revokeSessionsForUsers(userIds: string[]): void {
+  ensureSessionsLoaded();
+  if (!userIds.length) return;
+  const targets = new Set(userIds);
+  const mode = currentMode();
+  let changed = false;
+  for (const [tokenHash, entry] of sessions.entries()) {
+    if (entry.mode === mode && targets.has(entry.userId)) {
+      sessions.delete(tokenHash);
+      changed = true;
+    }
+  }
+  for (const [ticket, tEntry] of wsTickets.entries()) {
+    if (tEntry.mode === mode && targets.has(tEntry.userId)) {
+      wsTickets.delete(ticket);
+    }
+  }
+  if (changed) saveSessionsToDisk();
+}
+
+export function parseBearerToken(authHeader?: string): string | null {
+  if (!authHeader) return null;
+  const [scheme, value] = authHeader.split(' ');
+  if (scheme?.toLowerCase() !== 'bearer' || !value) return null;
+  return value.trim();
+}
+
+
+========================================================================
+FILE: shared-backend/backup-cli.ts
+========================================================================
+import 'dotenv/config';
+import {
+  createBackup,
+  getBackupStatus,
+  restoreBackup,
+  verifyBackup,
+} from './backup.ts';
+
+const args = process.argv.slice(2);
+const cmd = args[0] || 'status';
+
+try {
+  if (cmd === 'status' || cmd === 'list') {
+    const status = getBackupStatus();
+    console.log(JSON.stringify(status, null, 2));
+  } else if (cmd === 'create' || cmd === 'backup') {
+    const manifest = createBackup('manual');
+    console.log(JSON.stringify(manifest, null, 2));
+  } else if (cmd === 'verify') {
+    const id = args[1];
+    if (!id) throw new Error('Usage: verify <backupId>');
+    const result = verifyBackup(id);
+    console.log(JSON.stringify(result, null, 2));
+    if (!result.ok) process.exit(1);
+  } else if (cmd === 'restore') {
+    const id = args[1];
+    const confirmed = args.includes('--confirm');
+    const targetIdx = args.indexOf('--target');
+    const targetDataDir = targetIdx >= 0 ? args[targetIdx + 1] : undefined;
+    if (!id) throw new Error('Usage: restore <backupId> --confirm [--target <dir>]');
+    const result = restoreBackup({ backupId: id, confirm: confirmed, targetDataDir });
+    console.log(JSON.stringify(result, null, 2));
+  } else {
+    throw new Error('Unknown command. Use: status | create | verify <id> | restore <id> --confirm [--target <dir>]');
+  }
+} catch (err) {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+}
+
+
+========================================================================
+FILE: shared-backend/backup.ts
+========================================================================
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import {
+  BACKUP_LOG_FILE,
+  BACKUPS_DIR,
+  DATA_DIR,
+  DB_FILE,
+  UPLOADS_DIR,
+  writeFileAtomic,
+} from './store.ts';
+import type { DatabaseState } from './types.ts';
+
+export type BackupReason = 'manual' | 'auto' | 'pre-restore';
+
+export interface BackupUploadFileEntry {
+  name: string;
+  sizeBytes: number;
+  sha256: string;
+}
+
+export interface BackupManifest {
+  id: string;
+  reason: BackupReason;
+  createdAt: string;
+  dbSha256: string;
+  dbSizeBytes: number;
+  totalSizeBytes: number;
+  counts: {
+    users: number;
+    admins: number;
+    restaurants: number;
+    orders: number;
+    menuItems: number;
+    uploads: number;
+  };
+  uploadFiles: BackupUploadFileEntry[];
+}
+
+export interface BackupLogEntry {
+  id: string;
+  type: 'backup' | 'restore';
+  reason: string;
+  status: 'success' | 'error';
+  createdAt: string;
+  backupId?: string;
+  preRestoreBackupId?: string;
+  dbSha256?: string;
+  sizeBytes?: number;
+  counts?: BackupManifest['counts'];
+  message: string;
+}
+
+const BACKUP_ID_REGEX = /^backup-[0-9A-Za-zTZ._-]+$/;
+const DEFAULT_RETENTION_COUNT = 14;
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+const CHECK_INTERVAL_MS = 60 * 60 * 1000; // check hourly whether a daily backup is due
+const MAX_LOG_ENTRIES = 100;
+
+function sha256File(filePath: string): string {
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+}
+
+function getRetentionCount(): number {
+  const parsed = Number(process.env.BACKUP_RETENTION_COUNT || DEFAULT_RETENTION_COUNT);
+  if (!Number.isFinite(parsed) || parsed < 1) return DEFAULT_RETENTION_COUNT;
+  return Math.floor(parsed);
+}
+
+function resolveBackupDir(backupId: string): string {
+  const cleanId = String(backupId || '').trim();
+  if (!BACKUP_ID_REGEX.test(cleanId)) {
+    throw new Error('معرّف النسخة الاحتياطية غير صالح.');
+  }
+  const base = path.resolve(BACKUPS_DIR);
+  const resolved = path.resolve(base, cleanId);
+  if (!resolved.startsWith(base + path.sep)) {
+    throw new Error('مسار النسخة الاحتياطية غير مسموح به.');
+  }
+  return resolved;
+}
+
+function readBackupLogInternal(): BackupLogEntry[] {
+  if (!fs.existsSync(BACKUP_LOG_FILE)) return [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(BACKUP_LOG_FILE, 'utf8'));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function getBackupLog(): BackupLogEntry[] {
+  return readBackupLogInternal();
+}
+
+function appendBackupLog(entry: Omit<BackupLogEntry, 'id' | 'createdAt'>): void {
+  try {
+    fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+    const list = readBackupLogInternal();
+    list.unshift({
+      id: `blog_${crypto.randomBytes(4).toString('hex')}`,
+      createdAt: new Date().toISOString(),
+      ...entry,
+    });
+    const trimmed = list.slice(0, MAX_LOG_ENTRIES);
+    writeFileAtomic(BACKUP_LOG_FILE, JSON.stringify(trimmed, null, 2), 0o600);
+  } catch (err) {
+    console.error('[backup] Failed to write backup log:', err instanceof Error ? err.message : err);
+  }
+}
+
+function listSafeUploadFiles(uploadsDir: string): string[] {
+  if (!fs.existsSync(uploadsDir)) return [];
+  const base = path.resolve(uploadsDir);
+  return fs
+    .readdirSync(base)
+    .filter((name) => {
+      if (!/^[a-zA-Z0-9._-]+$/.test(name)) return false;
+      const full = path.resolve(base, name);
+      if (!full.startsWith(base + path.sep)) return false;
+      return fs.statSync(full).isFile();
+    })
+    .sort();
+}
+
+function validateDatabaseJson(raw: string): DatabaseState {
+  const parsed = JSON.parse(raw) as DatabaseState;
+  if (
+    !parsed ||
+    !Array.isArray(parsed.users) ||
+    !Array.isArray(parsed.restaurants) ||
+    !Array.isArray(parsed.orders) ||
+    !Array.isArray(parsed.menuItems)
+  ) {
+    throw new Error('بنية ملف قاعدة البيانات غير صالحة أو غير مكتملة.');
+  }
+  return parsed;
+}
+
+export function createBackup(
+  reason: BackupReason = 'manual',
+  options?: { sourceDataDir?: string }
+): BackupManifest {
+  const sourceDir = options?.sourceDataDir ? path.resolve(options.sourceDataDir) : DATA_DIR;
+  const sourceDbFile = path.join(sourceDir, 'mat3am-masr-db.json');
+  const sourceUploadsDir = path.join(sourceDir, 'uploads');
+
+  try {
+    fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+    if (!fs.existsSync(sourceDbFile)) {
+      throw new Error(`ملف قاعدة البيانات غير موجود: ${sourceDbFile}`);
+    }
+
+    const dbRaw = fs.readFileSync(sourceDbFile, 'utf8');
+    const dbParsed = validateDatabaseJson(dbRaw);
+    const dbSha256 = crypto.createHash('sha256').update(dbRaw, 'utf8').digest('hex');
+    const dbSizeBytes = Buffer.byteLength(dbRaw, 'utf8');
+
+    const createdAt = new Date().toISOString();
+    const stamp = createdAt.replace(/[:.]/g, '-');
+    const suffix = crypto.randomBytes(2).toString('hex');
+    const backupId = `backup-${stamp}-${suffix}-${reason}`;
+    const targetDir = resolveBackupDir(backupId);
+    const targetUploadsDir = path.join(targetDir, 'uploads');
+
+    fs.mkdirSync(targetUploadsDir, { recursive: true });
+    writeFileAtomic(path.join(targetDir, 'mat3am-masr-db.json'), dbRaw, 0o600);
+
+    const uploadFiles: BackupUploadFileEntry[] = [];
+    let uploadsTotalBytes = 0;
+    for (const fileName of listSafeUploadFiles(sourceUploadsDir)) {
+      const srcFile = path.resolve(sourceUploadsDir, fileName);
+      const dstFile = path.resolve(targetUploadsDir, fileName);
+      const buf = fs.readFileSync(srcFile);
+      fs.writeFileSync(dstFile, buf);
+      const fileSha = crypto.createHash('sha256').update(buf).digest('hex');
+      uploadFiles.push({ name: fileName, sizeBytes: buf.length, sha256: fileSha });
+      uploadsTotalBytes += buf.length;
+    }
+
+    const manifest: BackupManifest = {
+      id: backupId,
+      reason,
+      createdAt,
+      dbSha256,
+      dbSizeBytes,
+      totalSizeBytes: dbSizeBytes + uploadsTotalBytes,
+      counts: {
+        users: dbParsed.users.length,
+        admins: dbParsed.users.filter((u) => u.role === 'admin').length,
+        restaurants: dbParsed.restaurants.length,
+        orders: dbParsed.orders.length,
+        menuItems: dbParsed.menuItems.length,
+        uploads: uploadFiles.length,
+      },
+      uploadFiles,
+    };
+
+    // Never include passwords, env secrets, or sessions.json inside backup manifest or logs
+    writeFileAtomic(path.join(targetDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 0o600);
+
+    appendBackupLog({
+      type: 'backup',
+      reason,
+      status: 'success',
+      backupId,
+      dbSha256,
+      sizeBytes: manifest.totalSizeBytes,
+      counts: manifest.counts,
+      message: `تم إنشاء نسخة احتياطية سليمة (${reason}).`,
+    });
+
+    if (reason !== 'pre-restore') {
+      pruneOldBackups(getRetentionCount());
+    }
+
+    return manifest;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'فشل إنشاء النسخة الاحتياطية.';
+    appendBackupLog({
+      type: 'backup',
+      reason,
+      status: 'error',
+      message: msg,
+    });
+    throw err;
+  }
+}
+
+export function listBackups(): BackupManifest[] {
+  if (!fs.existsSync(BACKUPS_DIR)) return [];
+  const entries = fs.readdirSync(BACKUPS_DIR);
+  const manifests: BackupManifest[] = [];
+  for (const name of entries) {
+    if (!BACKUP_ID_REGEX.test(name)) continue;
+    try {
+      const dir = resolveBackupDir(name);
+      const manifestPath = path.join(dir, 'manifest.json');
+      if (!fs.existsSync(manifestPath)) continue;
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as BackupManifest;
+      if (manifest && manifest.id === name && manifest.dbSha256) {
+        manifests.push(manifest);
+      }
+    } catch {
+      // Ignore unreadable or legacy non-manifest backup entries
+    }
+  }
+  return manifests.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function verifyBackup(backupId: string): {
+  ok: boolean;
+  manifest: BackupManifest;
+  actualDbSha256: string;
+  checkedUploads: number;
+  error?: string;
+} {
+  const dir = resolveBackupDir(backupId);
+  const manifestPath = path.join(dir, 'manifest.json');
+  const dbPath = path.join(dir, 'mat3am-masr-db.json');
+  if (!fs.existsSync(manifestPath) || !fs.existsSync(dbPath)) {
+    throw new Error('ملفات النسخة الاحتياطية غير مكتملة.');
+  }
+
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as BackupManifest;
+  const dbRaw = fs.readFileSync(dbPath, 'utf8');
+  const actualDbSha256 = crypto.createHash('sha256').update(dbRaw, 'utf8').digest('hex');
+
+  if (actualDbSha256 !== manifest.dbSha256) {
+    return {
+      ok: false,
+      manifest,
+      actualDbSha256,
+      checkedUploads: 0,
+      error: 'بصمة قاعدة البيانات داخل النسخة الاحتياطية لا تطابق البيان الأصلي.',
+    };
+  }
+
+  try {
+    validateDatabaseJson(dbRaw);
+  } catch (err) {
+    return {
+      ok: false,
+      manifest,
+      actualDbSha256,
+      checkedUploads: 0,
+      error: err instanceof Error ? err.message : 'بنية قاعدة البيانات داخل النسخة غير صالحة.',
+    };
+  }
+
+  const backupUploadsDir = path.join(dir, 'uploads');
+  let checkedUploads = 0;
+  for (const item of manifest.uploadFiles || []) {
+    if (!/^[a-zA-Z0-9._-]+$/.test(item.name)) {
+      return {
+        ok: false,
+        manifest,
+        actualDbSha256,
+        checkedUploads,
+        error: 'اسم ملف غير صالح داخل قائمة الصور بالنسخة الاحتياطية.',
+      };
+    }
+    const full = path.resolve(backupUploadsDir, item.name);
+    if (!full.startsWith(path.resolve(backupUploadsDir) + path.sep) || !fs.existsSync(full)) {
+      return {
+        ok: false,
+        manifest,
+        actualDbSha256,
+        checkedUploads,
+        error: `ملف صورة مفقود من النسخة الاحتياطية: ${item.name}`,
+      };
+    }
+    const actualSha = sha256File(full);
+    if (actualSha !== item.sha256) {
+      return {
+        ok: false,
+        manifest,
+        actualDbSha256,
+        checkedUploads,
+        error: `تلف محتمل في ملف الصورة داخل النسخة الاحتياطية: ${item.name}`,
+      };
+    }
+    checkedUploads += 1;
+  }
+
+  return { ok: true, manifest, actualDbSha256, checkedUploads };
+}
+
+export function pruneOldBackups(retentionCount: number = getRetentionCount()): string[] {
+  const safeKeep = Math.max(1, Math.floor(retentionCount));
+  const all = listBackups();
+  if (all.length <= safeKeep) return [];
+
+  // Identify verified healthy backups so we NEVER delete the last healthy backup
+  const healthyIds = new Set<string>();
+  for (const b of all) {
+    try {
+      if (verifyBackup(b.id).ok) healthyIds.add(b.id);
+    } catch {
+      // skip invalid
+    }
+  }
+
+  const removed: string[] = [];
+  const candidates = all.slice(safeKeep);
+  for (const candidate of candidates) {
+    if (healthyIds.has(candidate.id) && healthyIds.size <= 1) {
+      continue;
+    }
+    try {
+      const dir = resolveBackupDir(candidate.id);
+      fs.rmSync(dir, { recursive: true, force: true });
+      healthyIds.delete(candidate.id);
+      removed.push(candidate.id);
+    } catch {
+      // Ignore cleanup failure for individual archive
+    }
+  }
+  return removed;
+}
+
+export function restoreBackup(params: {
+  backupId: string;
+  confirm: boolean;
+  targetDataDir?: string;
+}): {
+  ok: true;
+  backupId: string;
+  targetDataDir: string;
+  preRestoreBackupId: string | null;
+  dbSha256: string;
+  counts: BackupManifest['counts'];
+  restoredUploads: number;
+} {
+  if (params.confirm !== true) {
+    throw new Error('يجب تأكيد عملية الاستعادة صراحةً قبل المتابعة.');
+  }
+
+  const verification = verifyBackup(params.backupId);
+  if (!verification.ok) {
+    appendBackupLog({
+      type: 'restore',
+      reason: 'restore',
+      status: 'error',
+      backupId: params.backupId,
+      message: verification.error || 'فشل التحقق من سلامة النسخة الاحتياطية.',
+    });
+    throw new Error(verification.error || 'النسخة الاحتياطية تالفة ولا يمكن استعادتها.');
+  }
+
+  const targetDir = params.targetDataDir ? path.resolve(params.targetDataDir) : DATA_DIR;
+  const targetDbFile = path.join(targetDir, 'mat3am-masr-db.json');
+  const targetUploadsDir = path.join(targetDir, 'uploads');
+  const backupDir = resolveBackupDir(params.backupId);
+
+  let preRestoreBackupId: string | null = null;
+  try {
+    fs.mkdirSync(targetUploadsDir, { recursive: true });
+
+    // Mandatory safety backup before overwriting existing target DB
+    if (fs.existsSync(targetDbFile)) {
+      const safety = createBackup('pre-restore', { sourceDataDir: targetDir });
+      preRestoreBackupId = safety.id;
+    }
+
+    // Restore database atomically
+    const dbRaw = fs.readFileSync(path.join(backupDir, 'mat3am-masr-db.json'), 'utf8');
+    const parsedDb = validateDatabaseJson(dbRaw);
+    writeFileAtomic(targetDbFile, dbRaw);
+
+    // Restore upload files with strict path confinement and checksum verification
+    const backupUploadsDir = path.join(backupDir, 'uploads');
+    const resolvedTargetUploads = path.resolve(targetUploadsDir);
+    let restoredUploads = 0;
+    for (const fileMeta of verification.manifest.uploadFiles || []) {
+      const src = path.resolve(backupUploadsDir, fileMeta.name);
+      const dst = path.resolve(resolvedTargetUploads, fileMeta.name);
+      if (!dst.startsWith(resolvedTargetUploads + path.sep)) {
+        throw new Error(`مسار ملف غير مسموح أثناء الاستعادة: ${fileMeta.name}`);
+      }
+      const buf = fs.readFileSync(src);
+      const actualSha = crypto.createHash('sha256').update(buf).digest('hex');
+      if (actualSha !== fileMeta.sha256) {
+        throw new Error(`فشل التحقق من بصمة الملف أثناء الاستعادة: ${fileMeta.name}`);
+      }
+      fs.writeFileSync(dst, buf);
+      restoredUploads += 1;
+    }
+
+    const counts: BackupManifest['counts'] = {
+      users: parsedDb.users.length,
+      admins: parsedDb.users.filter((u) => u.role === 'admin').length,
+      restaurants: parsedDb.restaurants.length,
+      orders: parsedDb.orders.length,
+      menuItems: parsedDb.menuItems.length,
+      uploads: restoredUploads,
+    };
+
+    appendBackupLog({
+      type: 'restore',
+      reason: targetDir === DATA_DIR ? 'live-restore' : 'isolated-restore',
+      status: 'success',
+      backupId: params.backupId,
+      preRestoreBackupId: preRestoreBackupId || undefined,
+      dbSha256: verification.actualDbSha256,
+      counts,
+      message: `تمت استعادة النسخة الاحتياطية بنجاح (${restoredUploads} صورة).`,
+    });
+
+    return {
+      ok: true,
+      backupId: params.backupId,
+      targetDataDir: targetDir,
+      preRestoreBackupId,
+      dbSha256: verification.actualDbSha256,
+      counts,
+      restoredUploads,
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'فشل استعادة النسخة الاحتياطية.';
+    appendBackupLog({
+      type: 'restore',
+      reason: 'restore',
+      status: 'error',
+      backupId: params.backupId,
+      preRestoreBackupId: preRestoreBackupId || undefined,
+      message: msg,
+    });
+    throw err;
+  }
+}
+
+export function getBackupStatus(): {
+  dataDir: string;
+  dbFile: string;
+  uploadsDir: string;
+  backupsDir: string;
+  autoBackupEnabled: boolean;
+  retentionCount: number;
+  backups: BackupManifest[];
+  recentLogs: BackupLogEntry[];
+} {
+  return {
+    dataDir: DATA_DIR,
+    dbFile: DB_FILE,
+    uploadsDir: UPLOADS_DIR,
+    backupsDir: BACKUPS_DIR,
+    autoBackupEnabled: process.env.AUTO_BACKUP_ENABLED !== 'false',
+    retentionCount: getRetentionCount(),
+    backups: listBackups(),
+    recentLogs: getBackupLog().slice(0, 30),
+  };
+}
+
+let schedulerTimer: NodeJS.Timeout | null = null;
+
+export function runScheduledDailyBackupIfDue(): BackupManifest | null {
+  if (process.env.AUTO_BACKUP_ENABLED === 'false') return null;
+  if (!fs.existsSync(DB_FILE)) return null;
+  const existing = listBackups();
+  const latestAutoOrAny = existing[0];
+  if (latestAutoOrAny) {
+    const ageMs = Date.now() - Date.parse(latestAutoOrAny.createdAt);
+    if (Number.isFinite(ageMs) && ageMs < ONE_DAY_MS) {
+      return null;
+    }
+  }
+  try {
+    return createBackup('auto');
+  } catch (err) {
+    console.error('[backup] Daily auto backup failed:', err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
+export function startDailyBackupScheduler(): void {
+  if (process.env.AUTO_BACKUP_ENABLED === 'false') return;
+  if (schedulerTimer) return;
+  // Run once if no valid backup was created within the last 24h
+  runScheduledDailyBackupIfDue();
+  schedulerTimer = setInterval(() => {
+    runScheduledDailyBackupIfDue();
+  }, CHECK_INTERVAL_MS);
+  schedulerTimer.unref?.();
+}
+
+
+========================================================================
+FILE: shared-backend/package.json
+========================================================================
+{
+  "name": "mat3am-masr-shared-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Centralized backend API, WebSocket real-time hub, persistent storage, uploads, and payment provider abstraction for all three independent MAT3AM MASR platforms.",
+  "scripts": {
+    "start": "tsx ../server.ts"
+  }
+}
+
+
+========================================================================
+FILE: shared-backend/payments.ts
+========================================================================
+import crypto from 'crypto';
+import type { PaymentConfiguration, PaymentMethod } from './types.ts';
+
+export const ELECTRONIC_UNAVAILABLE_MESSAGE = 'الدفع الإلكتروني سيكون متاحًا قريبًا.';
+
+export function getAvailableCheckoutPaymentMethods(config: PaymentConfiguration): Array<{
+  id: PaymentMethod;
+  label: string;
+  description: string;
+  available: boolean;
+  statusTag?: string;
+  unavailableMessage?: string;
+}> {
+  const isElectronicActive =
+    config.electronicEnabled && config.mode === 'active';
+
+  const statusTag = isElectronicActive
+    ? 'متاح'
+    : config.mode === 'maintenance'
+    ? 'صيانة مؤقتة'
+    : config.mode === 'failure'
+    ? 'متوقف مؤقتًا'
+    : 'قريبًا';
+
+  return [
+    {
+      id: 'cash_on_delivery',
+      label: 'الدفع عند الاستلام',
+      description: 'ادفع نقدًا عند وصول الطلب عبر مندوب المطعم',
+      available: true,
+    },
+    {
+      id: 'pay_at_pickup',
+      label: 'الدفع عند استلام الطلب من المطعم',
+      description: 'استلم طلبك من الفرع وادفع مباشرة عند الكاشير',
+      available: true,
+    },
+    {
+      id: 'electronic_coming_soon',
+      label: isElectronicActive ? 'الدفع الإلكتروني' : 'الدفع الإلكتروني — قريبًا',
+      description: isElectronicActive
+        ? 'بطاقات فيزا وماستركارد والمحافظ الإلكترونية وفوري'
+        : 'سيتم تفعيل Paymob وفوري وفيزا وماستركارد والمحافظ الإلكترونية قريبًا',
+      available: isElectronicActive,
+      statusTag,
+      unavailableMessage: isElectronicActive ? undefined : ELECTRONIC_UNAVAILABLE_MESSAGE,
+    },
+  ];
+}
+
+export function assertPaymentMethodAllowed(
+  method: PaymentMethod,
+  config: PaymentConfiguration
+): { ok: true } | { ok: false; message: string } {
+  if (method === 'cash_on_delivery' || method === 'pay_at_pickup') {
+    return { ok: true };
+  }
+  if (!config.electronicEnabled || config.mode !== 'active') {
+    return {
+      ok: false,
+      message: config.unavailableMessage || ELECTRONIC_UNAVAILABLE_MESSAGE,
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * Verifies future payment provider webhook HMAC signature.
+ * Secret MUST come from server environment variable (never hardcoded).
+ */
+export function verifyPaymentWebhookSignature(
+  rawBody: string,
+  providedSignature: string,
+  secretEnvKey = 'PAYMENT_WEBHOOK_SECRET'
+): boolean {
+  const secret = process.env[secretEnvKey];
+  if (!secret || !providedSignature) return false;
+  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(providedSignature, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+
+========================================================================
+FILE: shared-backend/store.ts
+========================================================================
+import crypto from 'crypto';
+import fs from 'fs';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import path from 'path';
+import type {
+  DatabaseState,
+  FinancialLedgerEntry,
+  Order,
+  OrderStatus,
+  Restaurant,
+  UserRecord,
+} from './types.ts';
+import { ORDER_STATUS_LABELS } from './types.ts';
+
+export const DEFAULT_DATA_DIR = path.resolve(process.cwd(), 'data');
+export const DATA_DIR =
+  process.env.DATA_DIR && process.env.DATA_DIR.trim().length > 0
+    ? path.resolve(process.env.DATA_DIR.trim())
+    : DEFAULT_DATA_DIR;
+export const DB_FILE = path.join(DATA_DIR, 'mat3am-masr-db.json');
+export const DEMO_DB_FILE = path.join(DATA_DIR, 'mat3am-masr-demo-db.json');
+export const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
+export const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
+export const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
+export const BACKUP_LOG_FILE = path.join(BACKUPS_DIR, 'backup-log.json');
+export const isCustomDataDir = DATA_DIR !== DEFAULT_DATA_DIR;
+
+export type DbMode = 'live' | 'demo';
+const dbModeStorage = new AsyncLocalStorage<DbMode>();
+
+export function isDemoMode(): boolean {
+  return dbModeStorage.getStore() === 'demo';
+}
+
+export function runWithDbMode<T>(mode: DbMode, fn: () => T): T {
+  return dbModeStorage.run(mode, fn);
+}
+
+function nowIso(): string {
+  return new Date().toISOString();
+}
+
+function hoursAgoIso(hours: number): string {
+  return new Date(Date.now() - hours * 3600 * 1000).toISOString();
+}
+
+export function uid(prefix: string): string {
+  return `${prefix}_${crypto.randomBytes(5).toString('hex')}`;
+}
+
+const ACCESS_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export function generateRestaurantAccessCode(): string {
+  const bytes = crypto.randomBytes(8);
+  let part1 = '';
+  let part2 = '';
+  for (let i = 0; i < 4; i++) {
+    part1 += ACCESS_CODE_ALPHABET[bytes[i] % ACCESS_CODE_ALPHABET.length];
+    part2 += ACCESS_CODE_ALPHABET[bytes[i + 4] % ACCESS_CODE_ALPHABET.length];
+  }
+  return `MM-${part1}-${part2}`;
+}
+
+export function ensureRestaurantAccessCodes(db: DatabaseState): boolean {
+  let changed = false;
+  const usedCodes = new Set(
+    db.restaurants.map((r) => r.accessCode?.toUpperCase()).filter(Boolean) as string[]
+  );
+  for (const r of db.restaurants) {
+    if (!r.accessCode || r.accessCode.trim().length < 4) {
+      let code = generateRestaurantAccessCode();
+      while (usedCodes.has(code)) {
+        code = generateRestaurantAccessCode();
+      }
+      usedCodes.add(code);
+      r.accessCode = code;
+      r.accessCodeIssuedAt = r.accessCodeIssuedAt || nowIso();
+      if (typeof r.accessCodeUsed !== 'boolean') {
+        r.accessCodeUsed = Boolean(
+          r.ownerUserId ||
+            db.users.some((u) => u.role === 'restaurant_owner' && u.restaurantId === r.id)
+        );
+      }
+      changed = true;
+    } else if (typeof r.accessCodeUsed !== 'boolean') {
+      r.accessCodeUsed = Boolean(
+        r.ownerUserId ||
+          db.users.some((u) => u.role === 'restaurant_owner' && u.restaurantId === r.id)
+      );
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+export function computeTier(points: number): UserRecord['membershipTier'] {
+  if (points >= 1500) return 'بلاتيني';
+  if (points >= 700) return 'ذهبي';
+  if (points >= 250) return 'فضي';
+  return 'برونزي';
+}
+
+const IMG_HERO = '/src/assets/images/hero_cairo_feast_1797979191580.jpg';
+const IMG_KOSHARY = '/src/assets/images/dish_koshary_signature_1797979190978.jpg';
+const IMG_GRILL = '/src/assets/images/dish_mixed_grill_1797979192110.jpg';
+const IMG_SHAWARMA = '/src/assets/images/dish_shawarma_artisan_1797979192949.jpg';
+const IMG_KUNAFA = '/src/assets/images/dish_kunafa_pistachio_1797979192879.jpg';
+const IMG_SEAFOOD = '/src/assets/images/dish_seafood_alexandria_1797979193155.jpg';
+
+function createInitialState(): DatabaseState {
+  const restaurants: Restaurant[] = [
+    {
+      id: 'rest_nil_grill',
+      name: 'حرافيش النيل للمشويات',
+      slug: 'harafeesh-nile-grill',
+      category: 'مشويات مصرية',
+      cuisineTags: ['كفتة فحم', 'كباب', 'طواجن', 'مشويات'],
+      description:
+        'مشويات مصرية على الفحم الطبيعي بتتبيلة عائلية أصلية منذ عام ١٩٩٨، لحوم بلدي طازجة يوميًا وتوصيل مباشر عبر مناديب المطعم.',
+      logoUrl: IMG_GRILL,
+      coverUrl: IMG_HERO,
+      galleryUrls: [IMG_HERO, IMG_GRILL, IMG_SHAWARMA],
+      rating: 4.9,
+      reviewCount: 1482,
+      priceTier: 'متوسط',
+      openingHours: '١٢:٠٠ ظهرًا — ٢:٠٠ صباحًا',
+      prepMinutes: 35,
+      minOrder: 120,
+      deliveryFee: 35,
+      status: 'active',
+      isFeatured: true,
+      isPopular: true,
+      isNew: false,
+      commissionRate: 12,
+      documentsStatus: 'مكتملة',
+      createdAt: hoursAgoIso(720),
+      branches: [
+        {
+          id: 'br_ng_maadi',
+          restaurantId: 'rest_nil_grill',
+          name: 'فرع المعادي — شارع ٩',
+          city: 'القاهرة',
+          area: 'المعادي',
+          address: 'شارع ٩، بجوار مترو المعادي، مبنى ٢٤',
+          phone: '01001234561',
+          openingHours: '١٢:٠٠ ظهرًا — ٢:٠٠ صباحًا',
+          isOpen: true,
+          deliveryFee: 35,
+          minOrder: 120,
+          prepMinutes: 35,
+          deliveryAreas: ['المعادي', 'دجلة', 'زهراء المعادي', 'دار السلام'],
+          supportsPickup: true,
+          supportsDelivery: true,
+        },
+        {
+          id: 'br_ng_tagamoa',
+          restaurantId: 'rest_nil_grill',
+          name: 'فرع التجمع الخامس',
+          city: 'القاهرة الجديدة',
+          area: 'التجمع الخامس',
+          address: 'شارع التسعين الشمالي، مجمع النيل التجاري',
+          phone: '01001234562',
+          openingHours: '١:٠٠ ظهرًا — ٢:٣٠ صباحًا',
+          isOpen: true,
+          deliveryFee: 40,
+          minOrder: 150,
+          prepMinutes: 40,
+          deliveryAreas: ['التجمع الخامس', 'التجمع الأول', 'مدينتي', 'الرحاب'],
+          supportsPickup: true,
+          supportsDelivery: true,
+        },
+      ],
+    },
+    {
+      id: 'rest_koshary_zamalek',
+      name: 'أصول الكشري — الزمالك',
+      slug: 'osool-koshary-zamalek',
+      category: 'كشري وأكلات شعبية',
+      cuisineTags: ['كشري', 'طواجن مكرونة', 'صلصة حارة'],
+      description:
+        'كشري مصري فاخر بخلطة الأرز والعدس البلدي، بصل مقرمش ذهبي، ودقة الثوم والخل الطبيعية مع صلصة طماطم مطبوخة ببطء.',
+      logoUrl: IMG_KOSHARY,
+      coverUrl: IMG_KOSHARY,
+      galleryUrls: [IMG_KOSHARY, IMG_HERO],
+      rating: 4.8,
+      reviewCount: 2340,
+      priceTier: 'اقتصادي',
+      openingHours: '١٠:٠٠ صباحًا — ١:٠٠ صباحًا',
+      prepMinutes: 20,
+      minOrder: 60,
+      deliveryFee: 20,
+      status: 'active',
+      isFeatured: true,
+      isPopular: true,
+      isNew: false,
+      commissionRate: 10,
+      documentsStatus: 'مكتملة',
+      createdAt: hoursAgoIso(1200),
+      branches: [
+        {
+          id: 'br_kz_zamalek',
+          restaurantId: 'rest_koshary_zamalek',
+          name: 'فرع الزمالك الرئيسي',
+          city: 'القاهرة',
+          area: 'الزمالك',
+          address: 'شارع ٢٦ يوليو، أمام نادي الزمالك',
+          phone: '01009988111',
+          openingHours: '١٠:٠٠ صباحًا — ١:٠٠ صباحًا',
+          isOpen: true,
+          deliveryFee: 20,
+          minOrder: 60,
+          prepMinutes: 20,
+          deliveryAreas: ['الزمالك', 'المهندسين', 'الدقي', 'وسط البلد'],
+          supportsPickup: true,
+          supportsDelivery: true,
+        },
+      ],
+    },
+    {
+      id: 'rest_shawarma_heliopolis',
+      name: 'صاج مصر الجديدة',
+      slug: 'saj-heliopolis',
+      category: 'شاورما وسندوتشات',
+      cuisineTags: ['شاورما فراخ', 'شاورما لحم', 'فتة', 'تومية'],
+      description:
+        'شاورما مشوية على السيخ بتوابل شرقية أصلية، خبز صاج محمص طازج مع تومية كريمية ومخلل لفت مقرمش.',
+      logoUrl: IMG_SHAWARMA,
+      coverUrl: IMG_SHAWARMA,
+      galleryUrls: [IMG_SHAWARMA, IMG_GRILL],
+      rating: 4.7,
+      reviewCount: 964,
+      priceTier: 'متوسط',
+      openingHours: '١١:٠٠ صباحًا — ٣:٠٠ صباحًا',
+      prepMinutes: 25,
+      minOrder: 90,
+      deliveryFee: 25,
+      status: 'active',
+      isFeatured: true,
+      isPopular: true,
+      isNew: true,
+      commissionRate: 14,
+      documentsStatus: 'مكتملة',
+      createdAt: hoursAgoIso(240),
+      branches: [
+        {
+          id: 'br_sh_korba',
+          restaurantId: 'rest_shawarma_heliopolis',
+          name: 'فرع الكوربة',
+          city: 'القاهرة',
+          area: 'مصر الجديدة',
+          address: 'شارع بغداد، الكوربة',
+          phone: '01007766554',
+          openingHours: '١١:٠٠ صباحًا — ٣:٠٠ صباحًا',
+          isOpen: true,
+          deliveryFee: 25,
+          minOrder: 90,
+          prepMinutes: 25,
+          deliveryAreas: ['مصر الجديدة', 'مدينة نصر', 'النزهة', 'شيراتون'],
+          supportsPickup: true,
+          supportsDelivery: true,
+        },
+      ],
+    },
+    {
+      id: 'rest_bahary_alex',
+      name: 'مرسى بحري للمأكولات البحرية',
+      slug: 'marsa-bahary-seafood',
+      category: 'مأكولات بحرية',
+      cuisineTags: ['سمك مشوي', 'جمبري', 'أرز صيادية', 'طواجن'],
+      description:
+        'صيد يومي طازج من البحر المتوسط على الطريقة الإسكندرانية، سمك قاروص مشوي على الجريل وجمبري متبل بالثوم والأعشاب.',
+      logoUrl: IMG_SEAFOOD,
+      coverUrl: IMG_SEAFOOD,
+      galleryUrls: [IMG_SEAFOOD, IMG_HERO],
+      rating: 4.9,
+      reviewCount: 615,
+      priceTier: 'فاخر',
+      openingHours: '١٢:٣٠ ظهرًا — ١٢:٠٠ منتصف الليل',
+      prepMinutes: 45,
+      minOrder: 200,
+      deliveryFee: 45,
+      status: 'active',
+      isFeatured: true,
+      isPopular: false,
+      isNew: true,
+      commissionRate: 13,
+      documentsStatus: 'مكتملة',
+      createdAt: hoursAgoIso(180),
+      branches: [
+        {
+          id: 'br_ba_gleem',
+          restaurantId: 'rest_bahary_alex',
+          name: 'فرع جليم — الكورنيش',
+          city: 'الإسكندرية',
+          area: 'جليم',
+          address: 'طريق الجيش، بجوار شاطئ جليم',
+          phone: '01203344551',
+          openingHours: '١٢:٣٠ ظهرًا — ١٢:٠٠ منتصف الليل',
+          isOpen: true,
+          deliveryFee: 45,
+          minOrder: 200,
+          prepMinutes: 45,
+          deliveryAreas: ['جليم', 'سموحة', 'سيدي جابر', 'رشدي', 'ستانلي'],
+          supportsPickup: true,
+          supportsDelivery: true,
+        },
+      ],
+    },
+    {
+      id: 'rest_kunafa_diwan',
+      name: 'ديوان الكنافة الشرقية',
+      slug: 'diwan-kunafa',
+      category: 'حلويات شرقية',
+      cuisineTags: ['كنافة نابلسية', 'بقلاوة', 'أم علي', 'فستق'],
+      description:
+        'كنافة طازجة ساخنة بالسمن البلدي والجبنة العكاوي الذائبة وفستق حلبي محمص مع شربات زهر البرتقال المتوازن.',
+      logoUrl: IMG_KUNAFA,
+      coverUrl: IMG_KUNAFA,
+      galleryUrls: [IMG_KUNAFA],
+      rating: 4.8,
+      reviewCount: 830,
+      priceTier: 'متوسط',
+      openingHours: '١:٠٠ ظهرًا — ٢:٠٠ صباحًا',
+      prepMinutes: 25,
+      minOrder: 100,
+      deliveryFee: 30,
+      status: 'active',
+      isFeatured: false,
+      isPopular: true,
+      isNew: false,
+      commissionRate: 15,
+      documentsStatus: 'مكتملة',
+      createdAt: hoursAgoIso(520),
+      branches: [
+        {
+          id: 'br_kd_dokki',
+          restaurantId: 'rest_kunafa_diwan',
+          name: 'فرع الدقي',
+          city: 'الجيزة',
+          area: 'الدقي',
+          address: 'شارع مصدق، برج الديوان',
+          phone: '01112233448',
+          openingHours: '١:٠٠ ظهرًا — ٢:٠٠ صباحًا',
+          isOpen: true,
+          deliveryFee: 30,
+          minOrder: 100,
+          prepMinutes: 25,
+          deliveryAreas: ['الدقي', 'المهندسين', 'العجوزة', 'الزمالك'],
+          supportsPickup: true,
+          supportsDelivery: true,
+        },
+      ],
+    },
+    {
+      id: 'rest_pending_beirut',
+      name: 'طواجن المحروسة',
+      slug: 'twagen-elmahrousa',
+      category: 'طواجن وأكلات بيتي',
+      cuisineTags: ['طاجن عكاوي', 'ملوخية', 'حمام محشي'],
+      description:
+        'مطبخ مصري بيتي متخصص في طواجن الفخار المطهوة ببطء في الفرن البلدي. بانتظار اعتماد إدارة المنصة.',
+      logoUrl: IMG_HERO,
+      coverUrl: IMG_HERO,
+      galleryUrls: [IMG_HERO],
+      rating: 4.6,
+      reviewCount: 42,
+      priceTier: 'متوسط',
+      openingHours: '١٢:٠٠ ظهرًا — ١١:٠٠ مساءً',
+      prepMinutes: 40,
+      minOrder: 130,
+      deliveryFee: 30,
+      status: 'pending',
+      isFeatured: false,
+      isPopular: false,
+      isNew: true,
+      commissionRate: 12,
+      documentsStatus: 'قيد المراجعة',
+      createdAt: hoursAgoIso(18),
+      branches: [
+        {
+          id: 'br_tm_nasr',
+          restaurantId: 'rest_pending_beirut',
+          name: 'فرع مدينة نصر',
+          city: 'القاهرة',
+          area: 'مدينة نصر',
+          address: 'شارع عباس العقاد، تقاطع الطيران',
+          phone: '01095544332',
+          openingHours: '١٢:٠٠ ظهرًا — ١١:٠٠ مساءً',
+          isOpen: true,
+          deliveryFee: 30,
+          minOrder: 130,
+          prepMinutes: 40,
+          deliveryAreas: ['مدينة نصر', 'مصر الجديدة'],
+          supportsPickup: true,
+          supportsDelivery: true,
+        },
+      ],
+    },
+  ];
+
+  const menuItems = [
+    {
+      id: 'item_mixed_grill',
+      restaurantId: 'rest_nil_grill',
+      category: 'أطباق المشويات',
+      name: 'صينية مشويات مشكلة على الفحم',
+      description:
+        'ريش ضاني، كفتة بلدي، وشيش طاووق مشوي على الفحم مع طماطم وبصل مشوي، خبز طازج، طحينة، وبابا غنوج.',
+      basePrice: 360,
+      imageUrl: IMG_GRILL,
+      galleryUrls: [IMG_GRILL, IMG_HERO],
+      isAvailable: true,
+      isFeatured: true,
+      stockCount: 28,
+      lowStockThreshold: 5,
+      prepMinutes: 35,
+      calories: 920,
+      customizationGroups: [
+        {
+          id: 'grp_size_grill',
+          name: 'اختر الحجم',
+          type: 'single' as const,
+          required: true,
+          minSelect: 1,
+          maxSelect: 1,
+          options: [
+            { id: 'opt_single', name: 'وجبة فردية (٣٥٠ جم)', priceDelta: 0, isAvailable: true },
+            { id: 'opt_double', name: 'وجبة مزدوجة (٧٠٠ جم)', priceDelta: 260, isAvailable: true },
+            { id: 'opt_family', name: 'صينية عائلية (١٫٢ كجم)', priceDelta: 520, isAvailable: true },
+          ],
+        },
+        {
+          id: 'grp_addons_grill',
+          name: 'إضافات اختيارية',
+          type: 'multiple' as const,
+          required: false,
+          minSelect: 0,
+          maxSelect: 4,
+          options: [
+            { id: 'opt_rice', name: 'أرز بسمتي بالخلطة', priceDelta: 45, isAvailable: true },
+            { id: 'opt_tahini', name: 'سلطة طحينة إضافية', priceDelta: 25, isAvailable: true },
+            { id: 'opt_baba', name: 'بابا غنوج بالرمان', priceDelta: 35, isAvailable: true },
+            { id: 'opt_bread', name: 'خبز بلدي ساخن (٣ أرغفة)', priceDelta: 15, isAvailable: true },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'item_kofta_feast',
+      restaurantId: 'rest_nil_grill',
+      category: 'أطباق المشويات',
+      name: 'كفتة حاتي بلدي مع شيش طاووق',
+      description: 'أسياخ كفتة لحم بلدي متبلة ببصل مشوي وشيش طاووق طري تقدم مع مخللات وخبز ساخن.',
+      basePrice: 245,
+      imageUrl: IMG_HERO,
+      galleryUrls: [IMG_HERO],
+      isAvailable: true,
+      isFeatured: true,
+      stockCount: 19,
+      lowStockThreshold: 5,
+      prepMinutes: 25,
+      calories: 740,
+      customizationGroups: [
+        {
+          id: 'grp_spice',
+          name: 'درجة التتبيلة',
+          type: 'single' as const,
+          required: true,
+          minSelect: 1,
+          maxSelect: 1,
+          options: [
+            { id: 'opt_mild', name: 'عادي', priceDelta: 0, isAvailable: true },
+            { id: 'opt_spicy', name: 'حار', priceDelta: 0, isAvailable: true },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'item_koshary_royal',
+      restaurantId: 'rest_koshary_zamalek',
+      category: 'أطباق الكشري',
+      name: 'كشري أصول الملكي',
+      description: 'طبقات متوازنة من الأرز والعدس البني والمكرونة والحمص مع صلصة طماطم غنية وبصل مقرمش ودقة ثوم.',
+      basePrice: 65,
+      imageUrl: IMG_KOSHARY,
+      galleryUrls: [IMG_KOSHARY],
+      isAvailable: true,
+      isFeatured: true,
+      stockCount: 95,
+      lowStockThreshold: 15,
+      prepMinutes: 12,
+      calories: 580,
+      customizationGroups: [
+        {
+          id: 'grp_kosh_size',
+          name: 'حجم الطبق',
+          type: 'single' as const,
+          required: true,
+          minSelect: 1,
+          maxSelect: 1,
+          options: [
+            { id: 'opt_m', name: 'وسط', priceDelta: 0, isAvailable: true },
+            { id: 'opt_l', name: 'كبير', priceDelta: 20, isAvailable: true },
+            { id: 'opt_xl', name: 'سوبر عائلي', priceDelta: 55, isAvailable: true },
+          ],
+        },
+        {
+          id: 'grp_kosh_extras',
+          name: 'إضافات مقرمشة',
+          type: 'multiple' as const,
+          required: false,
+          minSelect: 0,
+          maxSelect: 3,
+          options: [
+            { id: 'opt_onion', name: 'بصل مقرمش زيادة', priceDelta: 15, isAvailable: true },
+            { id: 'opt_hummus', name: 'حمص إضافي', priceDelta: 12, isAvailable: true },
+            { id: 'opt_shatta', name: 'شطة زيت حارة', priceDelta: 10, isAvailable: true },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'item_shawarma_duo',
+      restaurantId: 'rest_shawarma_heliopolis',
+      category: 'السندوتشات واللفائف',
+      name: 'ثنائي شاورما فراخ ولحم صاج',
+      description: 'سندوتش شاورما لحم بلدي وسندوتش شاورما فراخ في خبز صاج محمص مع بطاطس ومخلل لفت وتومية.',
+      basePrice: 165,
+      imageUrl: IMG_SHAWARMA,
+      galleryUrls: [IMG_SHAWARMA],
+      isAvailable: true,
+      isFeatured: true,
+      stockCount: 42,
+      lowStockThreshold: 8,
+      prepMinutes: 18,
+      calories: 690,
+      customizationGroups: [
+        {
+          id: 'grp_shaw_type',
+          name: 'اختر النوع',
+          type: 'single' as const,
+          required: true,
+          minSelect: 1,
+          maxSelect: 1,
+          options: [
+            { id: 'opt_mix', name: 'مشكل (لحم + فراخ)', priceDelta: 0, isAvailable: true },
+            { id: 'opt_chk', name: 'فراخ فقط', priceDelta: -15, isAvailable: true },
+            { id: 'opt_beef', name: 'لحم فقط', priceDelta: 20, isAvailable: true },
+          ],
+        },
+        {
+          id: 'grp_shaw_add',
+          name: 'إضافات',
+          type: 'multiple' as const,
+          required: false,
+          minSelect: 0,
+          maxSelect: 3,
+          options: [
+            { id: 'opt_toum', name: 'تومية إضافية', priceDelta: 18, isAvailable: true },
+            { id: 'opt_fries', name: 'بطاطس بالجبنة', priceDelta: 35, isAvailable: true },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'item_seabass_platter',
+      restaurantId: 'rest_bahary_alex',
+      category: 'المشويات البحرية',
+      name: 'طبق قاروص وجمبري بحري مشوي',
+      description: 'سمك قاروص متوسطي مشوي على الجريل مع جمبري متبل، ليمون مشوي، أرز صيادية بالبصل المكرمل، وطحينة.',
+      basePrice: 440,
+      imageUrl: IMG_SEAFOOD,
+      galleryUrls: [IMG_SEAFOOD],
+      isAvailable: true,
+      isFeatured: true,
+      stockCount: 14,
+      lowStockThreshold: 4,
+      prepMinutes: 40,
+      calories: 760,
+      customizationGroups: [
+        {
+          id: 'grp_fish_style',
+          name: 'طريقة التحضير',
+          type: 'single' as const,
+          required: true,
+          minSelect: 1,
+          maxSelect: 1,
+          options: [
+            { id: 'opt_oil_lemon', name: 'زيت وليمون إسكندراني', priceDelta: 0, isAvailable: true },
+            { id: 'opt_radda', name: 'مشوي بالردة', priceDelta: 0, isAvailable: true },
+            { id: 'opt_singary', name: 'سنجاري بالخضار', priceDelta: 30, isAvailable: true },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'item_kunafa_skillet',
+      restaurantId: 'rest_kunafa_diwan',
+      category: 'الكنافة الساخنة',
+      name: 'كنافة فستق بالجبنة الذائبة',
+      description: 'صينية كنافة ذهبية مقرمشة محشوة بالجبنة العكاوي الطازجة ومزينة بالفستق الحلبي وشربات زهر البرتقال.',
+      basePrice: 145,
+      imageUrl: IMG_KUNAFA,
+      galleryUrls: [IMG_KUNAFA],
+      isAvailable: true,
+      isFeatured: true,
+      stockCount: 3,
+      lowStockThreshold: 5,
+      prepMinutes: 20,
+      calories: 640,
+      customizationGroups: [
+        {
+          id: 'grp_kun_size',
+          name: 'المقاس',
+          type: 'single' as const,
+          required: true,
+          minSelect: 1,
+          maxSelect: 1,
+          options: [
+            { id: 'opt_k_s', name: 'فردي', priceDelta: 0, isAvailable: true },
+            { id: 'opt_k_l', name: 'صينية وسط (٤ أفراد)', priceDelta: 175, isAvailable: true },
+          ],
+        },
+        {
+          id: 'grp_syrup',
+          name: 'مقدار الشربات',
+          type: 'single' as const,
+          required: false,
+          minSelect: 0,
+          maxSelect: 1,
+          options: [
+            { id: 'opt_s_med', name: 'متوازن', priceDelta: 0, isAvailable: true },
+            { id: 'opt_s_sep', name: 'الشربات جانبيًا', priceDelta: 0, isAvailable: true },
+          ],
+        },
+      ],
+    },
+  ];
+
+  const sampleOrders: Order[] = [
+    {
+      id: 'ord_seed_1001',
+      orderNumber: 'MM-1001',
+      customerId: 'cust_demo',
+      customerName: 'كريم عبد الرحمن',
+      customerPhone: '01023456789',
+      restaurantId: 'rest_nil_grill',
+      restaurantName: 'حرافيش النيل للمشويات',
+      branchId: 'br_ng_maadi',
+      branchName: 'فرع المعادي — شارع ٩',
+      fulfillmentType: 'restaurant_delivery',
+      address: {
+        id: 'addr_seed_1',
+        label: 'المنزل',
+        city: 'القاهرة',
+        area: 'المعادي',
+        street: 'شارع ١٠٥',
+        building: 'عمارة ١٨',
+        apartment: 'شقة ٥',
+        isDefault: true,
+      },
+      items: [
+        {
+          id: 'oi_1',
+          menuItemId: 'item_mixed_grill',
+          name: 'صينية مشويات مشكلة على الفحم',
+          imageUrl: IMG_GRILL,
+          basePrice: 360,
+          quantity: 1,
+          selectedOptions: [
+            {
+              groupId: 'grp_addons_grill',
+              groupName: 'إضافات اختيارية',
+              optionId: 'opt_rice',
+              optionName: 'أرز بسمتي بالخلطة',
+              priceDelta: 45,
+            },
+          ],
+          unitPrice: 405,
+          lineTotal: 405,
+        },
+      ],
+      paymentMethod: 'cash_on_delivery',
+      paymentStatus: 'pending_cod',
+      subtotal: 405,
+      discountAmount: 0,
+      deliveryFee: 35,
+      serviceFee: 10,
+      total: 450,
+      commissionRate: 12,
+      commissionAmount: 48.6,
+      restaurantNetAmount: 391.4,
+      loyaltyPointsEarned: 45,
+      status: 'preparing',
+      estimatedPrepMinutes: 35,
+      timeline: [
+        {
+          status: 'received',
+          label: ORDER_STATUS_LABELS.received,
+          at: hoursAgoIso(0.5),
+          actorRole: 'customer',
+          actorName: 'كريم عبد الرحمن',
+        },
+        {
+          status: 'awaiting_confirmation',
+          label: ORDER_STATUS_LABELS.awaiting_confirmation,
+          at: hoursAgoIso(0.49),
+          actorRole: 'system',
+          actorName: 'المنظومة',
+        },
+        {
+          status: 'accepted',
+          label: ORDER_STATUS_LABELS.accepted,
+          at: hoursAgoIso(0.42),
+          actorRole: 'restaurant_owner',
+          actorName: 'إدارة حرافيش النيل',
+        },
+        {
+          status: 'preparing',
+          label: ORDER_STATUS_LABELS.preparing,
+          at: hoursAgoIso(0.35),
+          actorRole: 'restaurant_owner',
+          actorName: 'إدارة حرافيش النيل',
+        },
+      ],
+      createdAt: hoursAgoIso(0.5),
+      updatedAt: hoursAgoIso(0.35),
+    },
+    {
+      id: 'ord_seed_1002',
+      orderNumber: 'MM-1002',
+      customerId: 'cust_demo_2',
+      customerName: 'سلمى حسام',
+      customerPhone: '01155443322',
+      restaurantId: 'rest_nil_grill',
+      restaurantName: 'حرافيش النيل للمشويات',
+      branchId: 'br_ng_maadi',
+      branchName: 'فرع المعادي — شارع ٩',
+      fulfillmentType: 'pickup',
+      items: [
+        {
+          id: 'oi_2',
+          menuItemId: 'item_kofta_feast',
+          name: 'كفتة حاتي بلدي مع شيش طاووق',
+          imageUrl: IMG_HERO,
+          basePrice: 245,
+          quantity: 2,
+          selectedOptions: [],
+          unitPrice: 245,
+          lineTotal: 490,
+        },
+      ],
+      paymentMethod: 'pay_at_pickup',
+      paymentStatus: 'paid',
+      couponCode: 'MASR15',
+      subtotal: 490,
+      discountAmount: 73.5,
+      deliveryFee: 0,
+      serviceFee: 10,
+      total: 426.5,
+      commissionRate: 12,
+      commissionAmount: 50,
+      restaurantNetAmount: 366.5,
+      loyaltyPointsEarned: 42,
+      status: 'completed',
+      estimatedPrepMinutes: 25,
+      timeline: [
+        {
+          status: 'received',
+          label: ORDER_STATUS_LABELS.received,
+          at: hoursAgoIso(6),
+          actorRole: 'customer',
+          actorName: 'سلمى حسام',
+        },
+        {
+          status: 'accepted',
+          label: ORDER_STATUS_LABELS.accepted,
+          at: hoursAgoIso(5.9),
+          actorRole: 'restaurant_owner',
+          actorName: 'إدارة حرافيش النيل',
+        },
+        {
+          status: 'ready',
+          label: ORDER_STATUS_LABELS.ready,
+          at: hoursAgoIso(5.5),
+          actorRole: 'restaurant_owner',
+          actorName: 'إدارة حرافيش النيل',
+        },
+        {
+          status: 'completed',
+          label: ORDER_STATUS_LABELS.completed,
+          at: hoursAgoIso(5.2),
+          actorRole: 'restaurant_owner',
+          actorName: 'إدارة حرافيش النيل',
+        },
+      ],
+      createdAt: hoursAgoIso(6),
+      updatedAt: hoursAgoIso(5.2),
+    },
+    {
+      id: 'ord_seed_1003',
+      orderNumber: 'MM-1003',
+      customerId: 'cust_demo_3',
+      customerName: 'أحمد طارق',
+      customerPhone: '01288776655',
+      restaurantId: 'rest_koshary_zamalek',
+      restaurantName: 'أصول الكشري — الزمالك',
+      branchId: 'br_kz_zamalek',
+      branchName: 'فرع الزمالك الرئيسي',
+      fulfillmentType: 'restaurant_delivery',
+      address: {
+        id: 'addr_seed_3',
+        label: 'العمل',
+        city: 'القاهرة',
+        area: 'الزمالك',
+        street: 'شارع البرازيل',
+        building: '١١',
+        isDefault: true,
+      },
+      items: [
+        {
+          id: 'oi_3',
+          menuItemId: 'item_koshary_royal',
+          name: 'كشري أصول الملكي',
+          imageUrl: IMG_KOSHARY,
+          basePrice: 65,
+          quantity: 3,
+          selectedOptions: [
+            {
+              groupId: 'grp_kosh_size',
+              groupName: 'حجم الطبق',
+              optionId: 'opt_l',
+              optionName: 'كبير',
+              priceDelta: 20,
+            },
+          ],
+          unitPrice: 85,
+          lineTotal: 255,
+        },
+      ],
+      paymentMethod: 'cash_on_delivery',
+      paymentStatus: 'paid',
+      subtotal: 255,
+      discountAmount: 0,
+      deliveryFee: 20,
+      serviceFee: 10,
+      total: 285,
+      commissionRate: 10,
+      commissionAmount: 25.5,
+      restaurantNetAmount: 249.5,
+      loyaltyPointsEarned: 28,
+      status: 'completed',
+      estimatedPrepMinutes: 20,
+      timeline: [
+        {
+          status: 'received',
+          label: ORDER_STATUS_LABELS.received,
+          at: hoursAgoIso(28),
+          actorRole: 'customer',
+          actorName: 'أحمد طارق',
+        },
+        {
+          status: 'completed',
+          label: ORDER_STATUS_LABELS.completed,
+          at: hoursAgoIso(27),
+          actorRole: 'restaurant_owner',
+          actorName: 'أصول الكشري',
+        },
+      ],
+      createdAt: hoursAgoIso(28),
+      updatedAt: hoursAgoIso(27),
+    },
+    {
+      id: 'ord_seed_1004',
+      orderNumber: 'MM-1004',
+      customerId: 'cust_demo_4',
+      customerName: 'نورهان علاء',
+      customerPhone: '01066778899',
+      restaurantId: 'rest_nil_grill',
+      restaurantName: 'حرافيش النيل للمشويات',
+      branchId: 'br_ng_maadi',
+      branchName: 'فرع المعادي — شارع ٩',
+      fulfillmentType: 'restaurant_delivery',
+      address: {
+        id: 'addr_seed_4',
+        label: 'المنزل',
+        city: 'القاهرة',
+        area: 'دجلة',
+        street: 'شارع ٢٣٣',
+        building: '٤٢',
+        isDefault: true,
+      },
+      items: [
+        {
+          id: 'oi_4',
+          menuItemId: 'item_mixed_grill',
+          name: 'صينية مشويات مشكلة على الفحم',
+          imageUrl: IMG_GRILL,
+          basePrice: 360,
+          quantity: 1,
+          selectedOptions: [],
+          unitPrice: 360,
+          lineTotal: 360,
+        },
+      ],
+      paymentMethod: 'cash_on_delivery',
+      paymentStatus: 'pending_cod',
+      subtotal: 360,
+      discountAmount: 0,
+      deliveryFee: 35,
+      serviceFee: 10,
+      total: 405,
+      commissionRate: 12,
+      commissionAmount: 43.2,
+      restaurantNetAmount: 351.8,
+      loyaltyPointsEarned: 40,
+      status: 'awaiting_confirmation',
+      estimatedPrepMinutes: 35,
+      timeline: [
+        {
+          status: 'received',
+          label: ORDER_STATUS_LABELS.received,
+          at: hoursAgoIso(0.08),
+          actorRole: 'customer',
+          actorName: 'نورهان علاء',
+        },
+        {
+          status: 'awaiting_confirmation',
+          label: ORDER_STATUS_LABELS.awaiting_confirmation,
+          at: hoursAgoIso(0.07),
+          actorRole: 'system',
+          actorName: 'المنظومة',
+        },
+      ],
+      createdAt: hoursAgoIso(0.08),
+      updatedAt: hoursAgoIso(0.07),
+    },
+  ];
+
+  const ledger: FinancialLedgerEntry[] = [
+    {
+      id: 'led_1',
+      type: 'order_commission',
+      restaurantId: 'rest_nil_grill',
+      restaurantName: 'حرافيش النيل للمشويات',
+      orderId: 'ord_seed_1002',
+      orderNumber: 'MM-1002',
+      grossAmount: 426.5,
+      commissionAmount: 50,
+      netAmount: 366.5,
+      direction: 'credit',
+      note: 'عمولة المنصة عن الطلب المكتمل MM-1002',
+      recordedBy: 'النظام المالي',
+      createdAt: hoursAgoIso(5.2),
+    },
+    {
+      id: 'led_2',
+      type: 'order_commission',
+      restaurantId: 'rest_koshary_zamalek',
+      restaurantName: 'أصول الكشري — الزمالك',
+      orderId: 'ord_seed_1003',
+      orderNumber: 'MM-1003',
+      grossAmount: 285,
+      commissionAmount: 25.5,
+      netAmount: 249.5,
+      direction: 'credit',
+      note: 'عمولة المنصة عن الطلب المكتمل MM-1003',
+      recordedBy: 'النظام المالي',
+      createdAt: hoursAgoIso(27),
+    },
+    {
+      id: 'led_3',
+      type: 'settlement_payout',
+      restaurantId: 'rest_nil_grill',
+      restaurantName: 'حرافيش النيل للمشويات',
+      grossAmount: 1800,
+      commissionAmount: 0,
+      netAmount: 1800,
+      direction: 'debit',
+      note: 'تسوية أسبوعية محوّلة لحساب المطعم البنكي',
+      recordedBy: 'الإدارة المالية',
+      createdAt: hoursAgoIso(48),
+    },
+  ];
+
+  return {
+    users: [],
+    restaurants,
+    menuItems,
+    orders: sampleOrders,
+    coupons: [
+      {
+        id: 'cpn_masr15',
+        code: 'MASR15',
+        title: 'خصم ١٥٪ على طلبك القادم',
+        description: 'يسري على الطلبات بقيمة ١٥٠ ج.م فأكثر بحد أقصى ٨٠ ج.م',
+        discountType: 'percentage',
+        discountValue: 15,
+        minOrder: 150,
+        maxDiscount: 80,
+        usageLimit: 500,
+        usedCount: 112,
+        isActive: true,
+        expiresAt: '2027-06-30',
+      },
+      {
+        id: 'cpn_first50',
+        code: 'FIRST50',
+        title: 'خصم ٥٠ ج.م للطلبات الأولى',
+        description: 'هدية ترحيبية على أول طلب بقيمة ٢٠٠ ج.م فأكثر',
+        discountType: 'fixed',
+        discountValue: 50,
+        minOrder: 200,
+        maxDiscount: 50,
+        usageLimit: 1000,
+        usedCount: 289,
+        isActive: true,
+        expiresAt: '2027-12-31',
+      },
+    ],
+    banners: [
+      {
+        id: 'bnr_1',
+        title: 'أشهى أكلات مصر توصلك لحد باب بيتك',
+        subtitle: 'مشويات الفحم والكشري البلدي والمأكولات البحرية من أفضل مطاعم مصر مباشرة.',
+        ctaText: 'اطلب الآن',
+        imageUrl: IMG_HERO,
+        targetRestaurantId: 'rest_nil_grill',
+        isActive: true,
+        order: 1,
+      },
+      {
+        id: 'bnr_2',
+        title: 'خصم ١٥٪ بكود MASR15',
+        subtitle: 'توصيل مباشر من المطعم أو استلام من الفرع بدون وسطاء.',
+        ctaText: 'استكشف العروض',
+        imageUrl: IMG_SEAFOOD,
+        targetRestaurantId: 'rest_bahary_alex',
+        isActive: true,
+        order: 2,
+      },
+    ],
+    reviews: [
+      {
+        id: 'rev_1',
+        restaurantId: 'rest_nil_grill',
+        customerId: 'cust_demo',
+        customerName: 'كريم عبد الرحمن',
+        rating: 5,
+        comment: 'الكفتة والريش وصلت ساخنة جدًا والتغليف احترافي للغاية.',
+        createdAt: hoursAgoIso(18),
+      },
+      {
+        id: 'rev_2',
+        restaurantId: 'rest_koshary_zamalek',
+        customerId: 'cust_demo_3',
+        customerName: 'أحمد طارق',
+        rating: 5,
+        comment: 'أفضل كشري في الزمالك، الصلصة والدقة مظبوطة جدًا.',
+        createdAt: hoursAgoIso(26),
+      },
+    ],
+    complaints: [
+      {
+        id: 'cmp_1',
+        orderId: 'ord_seed_1001',
+        orderNumber: 'MM-1001',
+        customerId: 'cust_demo',
+        customerName: 'كريم عبد الرحمن',
+        restaurantId: 'rest_nil_grill',
+        subject: 'طلب إضافة صلصة طحينة جانبية',
+        message: 'تواصلت لإضافة علبة طحينة إضافية للطلب رقم MM-1001.',
+        status: 'قيد المعالجة',
+        createdAt: hoursAgoIso(0.3),
+        updatedAt: hoursAgoIso(0.2),
+      },
+    ],
+    ledger,
+    notifications: [
+      {
+        id: 'ntf_1',
+        audience: 'restaurant',
+        restaurantId: 'rest_nil_grill',
+        title: 'طلب جديد في انتظار التأكيد',
+        body: 'تم استلام الطلب MM-1004 من نورهان علاء بقيمة ٤٠٥ ج.م',
+        type: 'order',
+        orderId: 'ord_seed_1004',
+        read: false,
+        createdAt: hoursAgoIso(0.08),
+      },
+      {
+        id: 'ntf_2',
+        audience: 'admin',
+        title: 'طلب انضمام مطعم جديد',
+        body: 'مطعم طواجن المحروسة في انتظار مراجعة المستندات والاعتماد.',
+        type: 'system',
+        read: false,
+        createdAt: hoursAgoIso(18),
+      },
+    ],
+    paymentConfig: {
+      mode: 'coming_soon',
+      electronicEnabled: false,
+      displayLabel: 'الدفع الإلكتروني — قريبًا',
+      unavailableMessage: 'الدفع الإلكتروني سيكون متاحًا قريبًا.',
+      providers: [
+        {
+          key: 'paymob',
+          name: 'Paymob مصر',
+          enabled: false,
+          configured: false,
+          connectionStatus: 'غير مُهيأ',
+          environment: 'sandbox',
+        },
+        {
+          key: 'fawry',
+          name: 'فوري Fawry',
+          enabled: false,
+          configured: false,
+          connectionStatus: 'غير مُهيأ',
+          environment: 'sandbox',
+        },
+        {
+          key: 'visa_mastercard',
+          name: 'بطاقات فيزا وماستركارد',
+          enabled: false,
+          configured: false,
+          connectionStatus: 'غير مُهيأ',
+          environment: 'sandbox',
+        },
+        {
+          key: 'egyptian_wallets',
+          name: 'المحافظ الإلكترونية المصرية',
+          enabled: false,
+          configured: false,
+          connectionStatus: 'غير مُهيأ',
+          environment: 'sandbox',
+        },
+      ],
+      failedTransactionsCount: 0,
+      refundsCount: 0,
+      lastUpdatedAt: nowIso(),
+      updatedBy: 'تهيئة النظام',
+    },
+    auditLogs: [
+      {
+        id: 'aud_1',
+        actorId: 'system',
+        actorName: 'النظام الرئيسي',
+        actorRole: 'admin',
+        action: 'system_boot',
+        entityType: 'platform',
+        entityId: 'mat3am_masr',
+        details: 'تمت تهيئة قاعدة البيانات المركزية مع وضع الدفع الإلكتروني قريبًا وبدون نظام سائقين.',
+        createdAt: nowIso(),
+      },
+    ],
+    settings: {
+      platformName: 'مطاعم مصر',
+      supportPhone: '19842',
+      supportEmail: 'support@mat3ammasr.com',
+      defaultCommissionRate: 12,
+      serviceFeeAmount: 10,
+      serviceAreas: [
+        'أسوان',
+        'كوم أمبو',
+        'إدفو',
+        'الأقصر',
+        'إسنا',
+        'قنا',
+        'نجع حمادي',
+        'القاهرة',
+        'الإسكندرية',
+      ],
+      restaurantCategories: [
+        'مشويات مصرية',
+        'كشري وأكلات شعبية',
+        'شاورما وسندوتشات',
+        'مأكولات بحرية',
+        'حلويات شرقية',
+        'طواجن وأكلات بيتي',
+      ],
+      foodCategories: [
+        'أطباق المشويات',
+        'أطباق الكشري',
+        'السندوتشات واللفائف',
+        'المشويات البحرية',
+        'الكنافة الساخنة',
+        'المقبلات والسلطات',
+        'المشروبات',
+      ],
+      loyaltyPointsPerTenEgp: 1,
+    },
+    uploads: [],
+  };
+}
+
+let dbState: DatabaseState | null = null;
+let demoDbState: DatabaseState | null = null;
+
+function hashDemoPassword(password: string): { hash: string; salt: string } {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return { hash, salt };
+}
+
+function createDemoInitialState(): DatabaseState {
+  const state = createInitialState();
+  const demoPwd = hashDemoPassword('demo1234');
+  const now = nowIso();
+
+  const demoCustomer: UserRecord = {
+    id: 'cust_demo',
+    name: 'كريم عبد الرحمن (تجريبي)',
+    email: 'customer@demo.mat3ammasr.com',
+    phone: '01023456789',
+    role: 'customer',
+    passwordHash: demoPwd.hash,
+    passwordSalt: demoPwd.salt,
+    loyaltyPoints: 340,
+    membershipTier: computeTier(340),
+    favoriteRestaurantIds: ['rest_nil_grill', 'rest_koshary_zamalek'],
+    addresses: [
+      {
+        id: 'addr_demo_1',
+        label: 'المنزل',
+        city: 'أسوان',
+        area: 'وسط البلد',
+        street: 'كورنيش النيل',
+        building: '١٤',
+        apartment: 'شقة ٤',
+        isDefault: true,
+      },
+      {
+        id: 'addr_demo_2',
+        label: 'العمل',
+        city: 'القاهرة',
+        area: 'المعادي',
+        street: 'شارع ٩',
+        building: '٢٤',
+        isDefault: false,
+      },
+    ],
+    isRestricted: false,
+    createdAt: now,
+  };
+
+  const demoOwner: UserRecord = {
+    id: 'owner_demo',
+    name: 'إدارة حرافيش النيل (تجريبي)',
+    email: 'restaurant@demo.mat3ammasr.com',
+    phone: '01001234561',
+    role: 'restaurant_owner',
+    restaurantId: 'rest_nil_grill',
+    passwordHash: demoPwd.hash,
+    passwordSalt: demoPwd.salt,
+    loyaltyPoints: 0,
+    membershipTier: 'برونزي',
+    favoriteRestaurantIds: [],
+    addresses: [],
+    isRestricted: false,
+    createdAt: now,
+  };
+
+  const demoAdmin: UserRecord = {
+    id: 'admin_demo',
+    name: 'مدير المنصة (تجريبي)',
+    email: 'admin@demo.mat3ammasr.com',
+    phone: '19842',
+    role: 'admin',
+    passwordHash: demoPwd.hash,
+    passwordSalt: demoPwd.salt,
+    loyaltyPoints: 0,
+    membershipTier: 'بلاتيني',
+    favoriteRestaurantIds: [],
+    addresses: [],
+    isRestricted: false,
+    createdAt: now,
+  };
+
+  state.users = [demoCustomer, demoOwner, demoAdmin];
+
+  const nilGrill = state.restaurants.find((r) => r.id === 'rest_nil_grill');
+  if (nilGrill) {
+    nilGrill.ownerUserId = demoOwner.id;
+    nilGrill.accessCodeUsed = true;
+    nilGrill.accessCodeUsedAt = now;
+    nilGrill.accessCodeUsedByEmail = demoOwner.email;
+  }
+
+  state.settings.platformName = 'مطاعم مصر (تجريبي)';
+  state.auditLogs.unshift({
+    id: uid('aud'),
+    actorId: 'system',
+    actorName: 'بيئة التجربة',
+    actorRole: 'admin',
+    action: 'demo_init',
+    entityType: 'platform',
+    entityId: 'demo_sandbox',
+    details: 'تم إنشاء قاعدة بيانات تجريبية معزولة بالكامل عن النسخة الأساسية.',
+    createdAt: now,
+  });
+
+  ensureRestaurantAccessCodes(state);
+  return state;
+}
+
+export function ensureStorageDirs(): void {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+}
+
+function ensureDirs(): void {
+  ensureStorageDirs();
+}
+
+export function writeFileAtomic(filePath: string, content: string, mode?: number): void {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmpFile = `${filePath}.${process.pid}.${Date.now()}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+  const fd = fs.openSync(tmpFile, 'w', mode);
+  try {
+    fs.writeFileSync(fd, content, 'utf8');
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.renameSync(tmpFile, filePath);
+}
+
+function writeJsonAtomic(filePath: string, data: DatabaseState): void {
+  writeFileAtomic(filePath, JSON.stringify(data, null, 2));
+}
+
+export function reloadLiveDatabaseFromDisk(): DatabaseState {
+  dbState = null;
+  return loadDatabase();
+}
+
+export function loadDatabase(): DatabaseState {
+  ensureDirs();
+  if (dbState) return dbState;
+  if (fs.existsSync(DB_FILE)) {
+    const raw = fs.readFileSync(DB_FILE, 'utf8');
+    let parsed: DatabaseState;
+    try {
+      parsed = JSON.parse(raw) as DatabaseState;
+    } catch (err) {
+      throw new Error(
+        `تعذر قراءة ملف قاعدة البيانات (${DB_FILE}). تم إيقاف الكتابة لحماية البيانات الحالية من الاستبدال: ${err instanceof Error ? err.message : 'JSON غير صالح'}`
+      );
+    }
+    if (!parsed || !Array.isArray(parsed.users) || !Array.isArray(parsed.restaurants) || !Array.isArray(parsed.orders)) {
+      throw new Error(`بنية قاعدة البيانات (${DB_FILE}) غير مكتملة. تم إيقاف التحميل لحماية البيانات.`);
+    }
+    dbState = parsed;
+    if (ensureRestaurantAccessCodes(dbState)) {
+      writeJsonAtomic(DB_FILE, dbState);
+    }
+    return dbState;
+  }
+
+  // Guard against accidentally initializing an empty DB in a custom DATA_DIR beside an existing real DB
+  const defaultDbFile = path.join(DEFAULT_DATA_DIR, 'mat3am-masr-db.json');
+  if (isCustomDataDir && fs.existsSync(defaultDbFile)) {
+    const allowFresh = process.env.ALLOW_FRESH_DATA_DIR === 'true';
+    if (!allowFresh) {
+      throw new Error(
+        `تم تحديد DATA_DIR جديد (${DATA_DIR}) ولا يحتوي على mat3am-masr-db.json بينما توجد قاعدة بيانات في المسار الافتراضي. انسخ بياناتك أولًا أو اضبط ALLOW_FRESH_DATA_DIR=true للبدء بقاعدة جديدة.`
+      );
+    }
+  }
+
+  dbState = createInitialState();
+  ensureRestaurantAccessCodes(dbState);
+  writeJsonAtomic(DB_FILE, dbState);
+  return dbState;
+}
+
+export function loadDemoDatabase(): DatabaseState {
+  ensureDirs();
+  if (demoDbState) return demoDbState;
+  if (fs.existsSync(DEMO_DB_FILE)) {
+    try {
+      const raw = fs.readFileSync(DEMO_DB_FILE, 'utf8');
+      demoDbState = JSON.parse(raw) as DatabaseState;
+      if (ensureRestaurantAccessCodes(demoDbState)) {
+        writeJsonAtomic(DEMO_DB_FILE, demoDbState);
+      }
+      return demoDbState;
+    } catch {
+      // Fallback to fresh demo state if corrupted
+    }
+  }
+  demoDbState = createDemoInitialState();
+  writeJsonAtomic(DEMO_DB_FILE, demoDbState);
+  return demoDbState;
+}
+
+export function resetDemoDatabase(): DatabaseState {
+  ensureDirs();
+  demoDbState = createDemoInitialState();
+  writeJsonAtomic(DEMO_DB_FILE, demoDbState);
+  return demoDbState;
+}
+
+export function getActiveDatabase(): DatabaseState {
+  return isDemoMode() ? loadDemoDatabase() : loadDatabase();
+}
+
+export function saveDatabase(): void {
+  ensureDirs();
+  if (isDemoMode()) {
+    if (!demoDbState) return;
+    writeJsonAtomic(DEMO_DB_FILE, demoDbState);
+    return;
+  }
+  if (!dbState) return;
+  writeJsonAtomic(DB_FILE, dbState);
+}
+
+export function nextOrderNumber(db: DatabaseState): string {
+  const maxNum = db.orders.reduce((max, o) => {
+    const parsed = parseInt(o.orderNumber.replace('MM-', ''), 10);
+    return Number.isFinite(parsed) && parsed > max ? parsed : max;
+  }, 1000);
+  return `MM-${maxNum + 1}`;
+}
+
+export function calculateOrderFinancials(params: {
+  subtotal: number;
+  discountAmount: number;
+  deliveryFee: number;
+  serviceFee: number;
+  commissionRate: number;
+}): {
+  total: number;
+  commissionAmount: number;
+  restaurantNetAmount: number;
+} {
+  const discountedSubtotal = Math.max(0, params.subtotal - params.discountAmount);
+  const total = roundMoney(discountedSubtotal + params.deliveryFee + params.serviceFee);
+  // Commission calculated strictly on food subtotal after discount (excluding delivery/service fee)
+  const commissionAmount = roundMoney((discountedSubtotal * params.commissionRate) / 100);
+  const restaurantNetAmount = roundMoney(
+    discountedSubtotal + params.deliveryFee - commissionAmount
+  );
+  return { total, commissionAmount, restaurantNetAmount };
+}
+
+export function roundMoney(val: number): number {
+  return Math.round(val * 100) / 100;
+}
+
+export function recordOrderCompletionLedger(
+  db: DatabaseState,
+  order: Order,
+  actorName: string
+): void {
+  const alreadyExists = db.ledger.some(
+    (entry) => entry.orderId === order.id && entry.type === 'order_commission'
+  );
+  if (alreadyExists) return;
+  db.ledger.unshift({
+    id: uid('led'),
+    type: 'order_commission',
+    restaurantId: order.restaurantId,
+    restaurantName: order.restaurantName,
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    grossAmount: order.total,
+    commissionAmount: order.commissionAmount,
+    netAmount: order.restaurantNetAmount,
+    direction: 'credit',
+    note: `عمولة المنصة (${order.commissionRate}٪) عن الطلب المكتمل ${order.orderNumber}`,
+    recordedBy: actorName,
+    createdAt: nowIso(),
+  });
+}
+
+export function isTerminalStatus(status: OrderStatus): boolean {
+  return status === 'completed' || status === 'cancelled' || status === 'rejected';
+}
+
+
+========================================================================
+FILE: shared-backend/supabase.ts
+========================================================================
+/**
+ * Optional Supabase configuration status helper (server-side only).
+ * Never import or expose SUPABASE_SERVICE_ROLE_KEY in frontend or Android code.
+ */
+export interface SupabaseStatus {
+  configured: boolean;
+  hasUrl: boolean;
+  hasAnonKey: boolean;
+  hasServiceRoleKey: boolean;
+  mode: 'local_json' | 'supabase_ready';
+}
+
+export function getSupabaseEnvStatus(): SupabaseStatus {
+  const url = (process.env.SUPABASE_URL || '').trim();
+  const anonKey = (process.env.SUPABASE_ANON_KEY || '').trim();
+  const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+
+  const hasUrl = /^https:\/\/.+/i.test(url);
+  const hasAnonKey = anonKey.length > 20;
+  const hasServiceRoleKey = serviceRoleKey.length > 20;
+  const configured = hasUrl && hasAnonKey && hasServiceRoleKey;
+
+  return {
+    configured,
+    hasUrl,
+    hasAnonKey,
+    hasServiceRoleKey,
+    mode: configured ? 'supabase_ready' : 'local_json',
+  };
+}
+
+
+========================================================================
+FILE: shared-backend/types.ts
+========================================================================
+export type UserRole =
+  | 'customer'
+  | 'restaurant_owner'
+  | 'restaurant_manager'
+  | 'restaurant_staff'
+  | 'admin';
+
+export type OrderStatus =
+  | 'received'
+  | 'awaiting_confirmation'
+  | 'accepted'
+  | 'preparing'
+  | 'ready'
+  | 'out_for_delivery'
+  | 'completed'
+  | 'cancelled'
+  | 'rejected';
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  received: 'تم استلام الطلب',
+  awaiting_confirmation: 'في انتظار تأكيد المطعم',
+  accepted: 'تم قبول الطلب',
+  preparing: 'جارٍ تجهيز الطلب',
+  ready: 'الطلب جاهز',
+  out_for_delivery: 'خرج للتوصيل بواسطة المطعم',
+  completed: 'تم إكمال الطلب',
+  cancelled: 'تم إلغاء الطلب',
+  rejected: 'تم رفض الطلب',
+};
+
+export const ORDER_FLOW: OrderStatus[] = [
+  'received',
+  'awaiting_confirmation',
+  'accepted',
+  'preparing',
+  'ready',
+  'out_for_delivery',
+  'completed',
+];
+
+export type FulfillmentType = 'restaurant_delivery' | 'pickup';
+
+export type PaymentMethod =
+  | 'cash_on_delivery'
+  | 'pay_at_pickup'
+  | 'electronic_coming_soon';
+
+export type PaymentSystemMode =
+  | 'disabled'
+  | 'coming_soon'
+  | 'active'
+  | 'failure'
+  | 'maintenance';
+
+export type PaymentProviderKey =
+  | 'paymob'
+  | 'fawry'
+  | 'visa_mastercard'
+  | 'egyptian_wallets';
+
+export interface UserRecord {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+  restaurantId?: string;
+  permissions?: string[];
+  passwordHash: string;
+  passwordSalt: string;
+  loyaltyPoints: number;
+  membershipTier: 'برونزي' | 'فضي' | 'ذهبي' | 'بلاتيني';
+  favoriteRestaurantIds: string[];
+  addresses: CustomerAddress[];
+  isRestricted: boolean;
+  createdAt: string;
+}
+
+export interface SafeUser {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+  restaurantId?: string;
+  permissions?: string[];
+  loyaltyPoints: number;
+  membershipTier: 'برونزي' | 'فضي' | 'ذهبي' | 'بلاتيني';
+  favoriteRestaurantIds: string[];
+  addresses: CustomerAddress[];
+  isRestricted: boolean;
+  createdAt: string;
+}
+
+export interface CustomerAddress {
+  id: string;
+  label: string;
+  city: string;
+  area: string;
+  street: string;
+  building: string;
+  apartment?: string;
+  notes?: string;
+  isDefault: boolean;
+}
+
+export interface CustomizationOption {
+  id: string;
+  name: string;
+  priceDelta: number;
+  isAvailable: boolean;
+}
+
+export interface CustomizationGroup {
+  id: string;
+  name: string;
+  type: 'single' | 'multiple';
+  required: boolean;
+  minSelect: number;
+  maxSelect: number;
+  options: CustomizationOption[];
+}
+
+export interface MenuItem {
+  id: string;
+  restaurantId: string;
+  category: string;
+  name: string;
+  description: string;
+  basePrice: number;
+  imageUrl: string;
+  galleryUrls: string[];
+  isAvailable: boolean;
+  isFeatured: boolean;
+  stockCount: number;
+  lowStockThreshold: number;
+  prepMinutes: number;
+  calories?: number;
+  customizationGroups: CustomizationGroup[];
+}
+
+export interface Branch {
+  id: string;
+  restaurantId: string;
+  name: string;
+  city: string;
+  area: string;
+  address: string;
+  phone: string;
+  openingHours: string;
+  isOpen: boolean;
+  deliveryFee: number;
+  minOrder: number;
+  prepMinutes: number;
+  deliveryAreas: string[];
+  supportsPickup: boolean;
+  supportsDelivery: boolean;
+}
+
+export interface Restaurant {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  cuisineTags: string[];
+  description: string;
+  logoUrl: string;
+  coverUrl: string;
+  galleryUrls: string[];
+  rating: number;
+  reviewCount: number;
+  priceTier: 'اقتصادي' | 'متوسط' | 'فاخر';
+  openingHours: string;
+  prepMinutes: number;
+  minOrder: number;
+  deliveryFee: number;
+  status: 'pending' | 'active' | 'suspended' | 'rejected';
+  acceptingOrders?: boolean; // undefined or true = open for new orders; false = temporarily closed
+  isFeatured: boolean;
+  isPopular: boolean;
+  isNew: boolean;
+  commissionRate: number; // percentage, e.g. 12 = 12%
+  ownerUserId?: string;
+  accessCode?: string;
+  accessCodeUsed?: boolean;
+  accessCodeIssuedAt?: string;
+  accessCodeUsedAt?: string;
+  accessCodeUsedByEmail?: string;
+  documentsStatus: 'مكتملة' | 'قيد المراجعة' | 'ناقصة';
+  branches: Branch[];
+  createdAt: string;
+}
+
+export interface OrderSelectedOption {
+  groupId: string;
+  groupName: string;
+  optionId: string;
+  optionName: string;
+  priceDelta: number;
+}
+
+export interface OrderItem {
+  id: string;
+  menuItemId: string;
+  name: string;
+  imageUrl: string;
+  basePrice: number;
+  quantity: number;
+  selectedOptions: OrderSelectedOption[];
+  unitPrice: number;
+  lineTotal: number;
+  notes?: string;
+}
+
+export interface OrderTimelineEntry {
+  status: OrderStatus;
+  label: string;
+  at: string;
+  actorRole: UserRole | 'system';
+  actorName: string;
+  note?: string;
+}
+
+export interface Order {
+  id: string;
+  orderNumber: string;
+  customerId: string;
+  customerName: string;
+  customerPhone: string;
+  restaurantId: string;
+  restaurantName: string;
+  branchId: string;
+  branchName: string;
+  fulfillmentType: FulfillmentType;
+  address?: CustomerAddress;
+  scheduledFor?: string;
+  items: OrderItem[];
+  orderNotes?: string;
+  paymentMethod: PaymentMethod;
+  paymentStatus: 'unpaid' | 'pending_cod' | 'paid' | 'refunded';
+  couponCode?: string;
+  subtotal: number;
+  discountAmount: number;
+  deliveryFee: number;
+  serviceFee: number;
+  total: number;
+  commissionRate: number;
+  commissionAmount: number;
+  restaurantNetAmount: number;
+  loyaltyPointsEarned: number;
+  status: OrderStatus;
+  rejectionReason?: string;
+  cancellationReason?: string;
+  estimatedPrepMinutes: number;
+  timeline: OrderTimelineEntry[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Coupon {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  discountType: 'percentage' | 'fixed';
+  discountValue: number;
+  minOrder: number;
+  maxDiscount: number;
+  usageLimit: number;
+  usedCount: number;
+  isActive: boolean;
+  expiresAt: string;
+}
+
+export interface Banner {
+  id: string;
+  title: string;
+  subtitle: string;
+  ctaText: string;
+  imageUrl: string;
+  targetRestaurantId?: string;
+  isActive: boolean;
+  order: number;
+}
+
+export interface Review {
+  id: string;
+  restaurantId: string;
+  orderId?: string;
+  customerId: string;
+  customerName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export interface Complaint {
+  id: string;
+  orderId?: string;
+  orderNumber?: string;
+  customerId: string;
+  customerName: string;
+  restaurantId?: string;
+  subject: string;
+  message: string;
+  status: 'مفتوحة' | 'قيد المعالجة' | 'تم الحل';
+  adminReply?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type LedgerPaymentChannel = 'cash' | 'vodafone_cash' | 'instapay' | 'bank_transfer' | 'other';
+
+export interface FinancialLedgerEntry {
+  id: string;
+  type:
+    | 'order_commission'
+    | 'restaurant_earning'
+    | 'settlement_payout'
+    | 'manual_collection'
+    | 'refund'
+    | 'reversal';
+  restaurantId: string;
+  restaurantName: string;
+  orderId?: string;
+  orderNumber?: string;
+  grossAmount: number;
+  commissionAmount: number;
+  netAmount: number;
+  direction: 'credit' | 'debit';
+  paymentChannel?: LedgerPaymentChannel;
+  referenceNumber?: string;
+  note: string;
+  recordedBy: string;
+  reversedAt?: string;
+  reversedBy?: string;
+  reversalReason?: string;
+  reversedEntryId?: string;
+  createdAt: string;
+}
+
+export interface RestaurantBalanceSummary {
+  restaurantId: string;
+  restaurantName: string;
+  commissionRate: number;
+  completedOrdersCount: number;
+  grossSales: number;
+  totalCommissions: number;
+  collectedCommissions: number;
+  commissionDue: number;
+  netEarnings: number;
+  settlementsPaid: number;
+  refundsTotal: number;
+  settlementRemaining: number;
+}
+
+export interface NotificationItem {
+  id: string;
+  audience: 'all' | 'customer' | 'restaurant' | 'admin';
+  targetUserId?: string;
+  restaurantId?: string;
+  title: string;
+  body: string;
+  type: 'order' | 'promo' | 'system' | 'finance';
+  orderId?: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface PaymentProviderConfig {
+  key: PaymentProviderKey;
+  name: string;
+  enabled: boolean;
+  configured: boolean;
+  connectionStatus: 'غير مُهيأ' | 'جاهز للربط' | 'متصل' | 'خطأ اتصال';
+  environment: 'sandbox' | 'production';
+}
+
+export interface PaymentConfiguration {
+  mode: PaymentSystemMode;
+  electronicEnabled: boolean;
+  displayLabel: string;
+  unavailableMessage: string;
+  providers: PaymentProviderConfig[];
+  failedTransactionsCount: number;
+  refundsCount: number;
+  lastUpdatedAt: string;
+  updatedBy: string;
+}
+
+export interface AuditLog {
+  id: string;
+  actorId: string;
+  actorName: string;
+  actorRole: UserRole;
+  action: string;
+  entityType: string;
+  entityId: string;
+  details: string;
+  createdAt: string;
+}
+
+export interface PlatformSettings {
+  platformName: string;
+  supportPhone: string;
+  supportEmail: string;
+  defaultCommissionRate: number;
+  serviceFeeAmount: number;
+  serviceAreas: string[];
+  restaurantCategories: string[];
+  foodCategories: string[];
+  loyaltyPointsPerTenEgp: number;
+}
+
+export interface UploadedAsset {
+  id: string;
+  url: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  restaurantId?: string;
+  uploadedBy: string;
+  createdAt: string;
+}
+
+export interface DatabaseState {
+  users: UserRecord[];
+  restaurants: Restaurant[];
+  menuItems: MenuItem[];
+  orders: Order[];
+  coupons: Coupon[];
+  banners: Banner[];
+  reviews: Review[];
+  complaints: Complaint[];
+  ledger: FinancialLedgerEntry[];
+  notifications: NotificationItem[];
+  paymentConfig: PaymentConfiguration;
+  auditLogs: AuditLog[];
+  settings: PlatformSettings;
+  uploads: UploadedAsset[];
+}

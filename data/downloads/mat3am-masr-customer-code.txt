@@ -1,0 +1,3995 @@
+=== MAT3AM MASR — Customer App (Web + Android Wrapper) Source Bundle ===
+
+
+========================================================================
+FILE: RUN-LOCALLY.md
+========================================================================
+# MAT3AM MASR | مطاعم مصر — Local Setup & Run Guide (دليل التشغيل على اللابتوب)
+
+---
+
+## العربية — خطوات التشغيل على جهازك (Windows / macOS / Linux)
+
+### 1) المتطلبات الأساسية
+- **Node.js 20 أو أحدث** (ومعه `npm`): https://nodejs.org
+- **اختياري (لتطبيق الأندرويد فقط):** Android Studio (مع Android SDK 35 و JDK 17)
+
+### 2) فك الضغط وتثبيت الحزم
+افتح Terminal / PowerShell داخل مجلد المشروع بعد فك ضغط `mat3am-masr-all.zip`:
+
+```bash
+npm install
+```
+
+### 3) إعداد ملف البيئة `.env`
+انسخ ملف `.env.example` إلى `.env`:
+
+- **Windows PowerShell:**
+  ```powershell
+  Copy-Item .env.example .env
+  ```
+- **macOS / Linux:**
+  ```bash
+  cp .env.example .env
+  ```
+
+عدّل المتغيرات المطلوبة داخل `.env` (لا تشارك ملف `.env` أو ترفعه إلى GitHub):
+- `ADMIN_EMAIL` و `ADMIN_PASSCODE`: مطلوبان لتفعيل أول حساب أدمن على السيرفر (`/admin`).
+- `DATA_DIR`: اختياري لتحديد مجلد حفظ بيانات JSON المحلية (الافتراضي `./data`).
+- `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY`: اختياري — لا يُستخدم إلا عند ربط مشروع Supabase فعلي لاحقًا (لا تضع `SERVICE_ROLE_KEY` في الواجهة الأمامية أو الأندرويد أبدًا).
+
+### 4) تشغيل نسخة التطوير (Dev Mode)
+```bash
+npm run dev
+```
+
+سيعمل السيرفر على المنفذ **`3000`** عبر:
+- **واجهة العملاء (الويب):** `http://localhost:3000/` أو `http://localhost:3000/customer`
+- **منصة إدارة المطعم (ويب):** `http://localhost:3000/restaurant`
+- **لوحة تحكم الأدمن (ويب):** `http://localhost:3000/admin`
+- **النسخة التجريبية المعزولة (Demo Sandbox):**
+  - `http://localhost:3000/demo`
+  - `http://localhost:3000/demo/customer`
+  - `http://localhost:3000/demo/restaurant`
+  - `http://localhost:3000/demo/admin`
+- **صفحة التحميلات:** `http://localhost:3000/downloads`
+- **فحص السيرفر:** `http://localhost:3000/api/health`
+
+### 5) تشغيل نسخة الإنتاج (Production Build)
+```bash
+npm run build
+npm start
+```
+
+> ملاحظة: تأكد من تشغيل السيرفر عبر `npm start` (`node server.ts`) — يمكنك استخدام `tsx` إذا لم يكن Node لديك يدعم TypeScript مباشرة، أو تشغيل `npx tsx server.ts`.
+
+### 6) فحص الأنواع (TypeScript Check)
+```bash
+npx tsc --noEmit
+```
+
+### 7) تطبيق الأندرويد للعملاء (`customer-android/`)
+1. افتح Android Studio ثم اختر **Open** وحدد مجلد `customer-android/`.
+2. انتظر مزامنة Gradle.
+3. لتجربة التطبيق ضد سيرفر محلي أو نطاقك الخاص، راجع الرابط المستخدم داخل `customer-android/app/src/main/java/com/mat3ammasr/customer/MainActivity.kt` وملف `customer-android/app/build.gradle.kts`.
+4. لبناء ملف APK: من القائمة العلوية اختر **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+   - المنصتان `/restaurant` و `/admin` هما **تطبيقات ويب** وليستا تطبيقي أندرويد.
+
+### 8) ربط Supabase (اختياري لاحقًا)
+المشروع يعمل افتراضيًا بقاعدة بيانات JSON محلية داخل `data/mat3am-masr-db.json` (يتم إنشاؤها تلقائيًا عند التشغيل إن لم تكن موجودة).  
+عند جاهزية مشروع Supabase خاص بك، راجع الملفات الجاهزة داخل مجلد `supabase/`:
+1. `supabase/schema.sql` — الجداول + القيود + سياسات RLS + التريجرز + Realtime.
+2. `supabase/storage.sql` — سياسات التخزين للصور (`mat3am-media`).
+3. `supabase/README-SUPABASE-AR.md` — خطوات التفعيل بالتفصيل.
+
+---
+
+## English — Quick Start on Your Laptop
+
+### 1) Prerequisites
+- **Node.js 20+** (includes `npm`)
+- **Optional (Android wrapper only):** Android Studio with Android SDK 35 & JDK 17
+
+### 2) Install Dependencies
+Extract `mat3am-masr-all.zip`, open a terminal inside the project root, and run:
+
+```bash
+npm install
+```
+
+### 3) Configure Environment
+Copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+# Windows PowerShell: Copy-Item .env.example .env
+```
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSCODE` before claiming the first Admin account on `/admin`. Never commit `.env` or expose `SUPABASE_SERVICE_ROLE_KEY` in client/Android code.
+
+### 4) Run Development Server
+```bash
+npm run dev
+```
+
+App URLs on `http://localhost:3000`:
+- Customer Web App: `/` and `/customer`
+- Restaurant Web Platform: `/restaurant`
+- Admin Control Panel: `/admin`
+- Isolated Demo Sandbox: `/demo`, `/demo/customer`, `/demo/restaurant`, `/demo/admin`
+- Downloads Hub: `/downloads`
+- Health Check: `/api/health`
+
+### 5) Build & Run Production
+```bash
+npm run build
+npm start
+```
+(Or `npx tsx server.ts` if running TypeScript directly.)
+
+### 6) Type Check
+```bash
+npx tsc --noEmit
+```
+
+### 7) Customer Android App (`customer-android/`)
+Open `customer-android/` in Android Studio, let Gradle sync, update the production URL if needed in `customer-android/app/src/main/java/com/mat3ammasr/customer/MainActivity.kt`, and run **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+Note: Only the Customer app has an Android wrapper; Restaurant and Admin are web applications.
+
+### 8) Important Distinction: Demo vs Production
+- **Demo (`/demo`, `/demo-api/*`)**: Fully isolated sandbox using in-memory sample data so anyone can test Customer, Restaurant, and Admin workflows safely without touching real orders or financial records.
+- **Production (`/`, `/restaurant`, `/admin`, `/api/*`)**: Uses the configured backend database (currently local JSON `data/mat3am-masr-db.json`).
+  - Electronic payments are intentionally disabled (`electronic_coming_soon`).
+  - No platform driver dispatch system (`driverSystemEnabled: false`).
+  - Supabase SQL/RLS/Storage files are prepared in `supabase/` but **not connected to a live Supabase project yet**.
+
+
+========================================================================
+FILE: customer-android/README-ANDROID.md
+========================================================================
+# تطبيق مطاعم مصر للأندرويد (`customer-android`)
+
+المشروع ده بيفتح **تطبيق العميل الكامل** داخل تطبيق أندرويد مستقل بأيقونة واسم **مطاعم مصر**، مع دعم:
+- اتجاه عربي RTL كامل
+- زر الرجوع في الموبايل يرجّع خطوة داخل التطبيق قبل الخروج
+- شاشة إعادة محاولة عربية لو الإنترنت انقطع
+- فتح روابط الاتصال (`tel:`) والواتساب والبريد خارجيًا
+
+## خطوات إخراج ملف `APK` أو `AAB` على جهازك
+1. افتح مجلد `customer-android` داخل **Android Studio**.
+2. انتظر تحميل Gradle Sync.
+3. بعد ما تعمل **Publish** أو تربط دومين خاص، افتح الملف `app/build.gradle.kts` وبدّل قيمة `CUSTOMER_APP_URL` برابط تطبيق العميل النهائي.
+4. لتجربة ملف **APK**: من القائمة اختر `Build → Build Bundle(s) / APK(s) → Build APK(s)`.
+5. للرفع على **Google Play**: اختر `Build → Generate Signed Bundle / APK → Android App Bundle (AAB)`.
+
+> **ملحوظة:** التطبيق متاح أيضًا فورًا بدون Android Studio كـ **PWA قابلة للتثبيت** مباشرة من متصفح Chrome على أندرويد من خلال زر **«تثبيت التطبيق»** داخل الهيدر.
+
+
+========================================================================
+FILE: customer-android/app/build.gradle.kts
+========================================================================
+import java.util.Properties
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
+}
+
+android {
+    namespace = "com.mat3ammasr.customer"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.mat3ammasr.customer"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
+
+        // بعد عمل Publish أو ربط دومين خاص، بدّل الرابط هنا برابط تطبيق العميل النهائي
+        buildConfigField("String", "CUSTOMER_APP_URL", "\"https://service-97070.ai.studio/customer\"")
+        buildConfigField("String", "API_BASE_URL", "\"https://service-97070.ai.studio\"")
+        buildConfigField("String", "WS_BASE_URL", "\"wss://service-97070.ai.studio/ws\"")
+    }
+
+    signingConfigs {
+        create("release") {
+            val storePath = keystoreProps.getProperty("storeFile") ?: System.getenv("MAT3AM_KEYSTORE_PATH")
+            if (!storePath.isNullOrBlank()) {
+                storeFile = file(storePath)
+                storePassword = keystoreProps.getProperty("storePassword") ?: System.getenv("MAT3AM_KEYSTORE_PASSWORD")
+                keyAlias = keystoreProps.getProperty("keyAlias") ?: System.getenv("MAT3AM_KEY_ALIAS")
+                keyPassword = keystoreProps.getProperty("keyPassword") ?: System.getenv("MAT3AM_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            applicationIdSuffix = ".debug"
+            isDebuggable = true
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+}
+
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.navigation:navigation-compose:2.8.5")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+}
+
+
+========================================================================
+FILE: customer-android/app/proguard-rules.pro
+========================================================================
+# Keep WebView and Compose runtime essentials for release builds
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keep class androidx.core.splashscreen.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn retrofit2.**
+
+
+========================================================================
+FILE: customer-android/app/src/main/AndroidManifest.xml
+========================================================================
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@style/Theme.Mat3amMasr">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+
+
+========================================================================
+FILE: customer-android/app/src/main/java/com/mat3ammasr/customer/MainActivity.kt
+========================================================================
+package com.mat3ammasr.customer
+
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Bundle
+import android.view.ViewGroup
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+
+private val BrandAmber = Color(0xFFB85A14)
+private val Obsidian = Color(0xFF111315)
+private val CanvasBg = Color(0xFFF8F7F4)
+
+class MainActivity : ComponentActivity() {
+    private var webViewRef: WebView? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val wv = webViewRef
+                if (wv != null && wv.canGoBack()) {
+                    wv.goBack()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
+
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                MaterialTheme(
+                    colorScheme = lightColorScheme(
+                        primary = BrandAmber,
+                        onPrimary = Color.White,
+                        secondary = Obsidian,
+                        background = CanvasBg,
+                        surface = Color.White
+                    )
+                ) {
+                    Mat3amMasrWebApp(
+                        appUrl = BuildConfig.CUSTOMER_APP_URL,
+                        onWebViewCreated = { webViewRef = it }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun Mat3amMasrWebApp(
+    appUrl: String,
+    onWebViewCreated: (WebView) -> Unit
+) {
+    var progress by remember { mutableIntStateOf(0) }
+    var isLoading by remember { mutableStateOf(true) }
+    var hasError by remember { mutableStateOf(false) }
+    var webViewInstance by remember { mutableStateOf<WebView?>(null) }
+
+    val allowedHost = remember(appUrl) { Uri.parse(appUrl).host.orEmpty() }
+
+    Scaffold(containerColor = CanvasBg) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(CanvasBg)
+        ) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { context ->
+                    WebView(context).apply {
+                        layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                        settings.apply {
+                            javaScriptEnabled = true
+                            domStorageEnabled = true
+                            databaseEnabled = true
+                            loadWithOverviewMode = true
+                            useWideViewPort = true
+                            builtInZoomControls = false
+                            displayZoomControls = false
+                            mediaPlaybackRequiresUserGesture = false
+                            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                            cacheMode = WebSettings.LOAD_DEFAULT
+                        }
+                        webChromeClient = object : WebChromeClient() {
+                            override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                                progress = newProgress
+                                if (newProgress >= 95) isLoading = false
+                            }
+                        }
+                        webViewClient = object : WebViewClient() {
+                            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                                isLoading = true
+                                hasError = false
+                            }
+
+                            override fun onPageFinished(view: WebView?, url: String?) {
+                                isLoading = false
+                            }
+
+                            override fun onReceivedError(
+                                view: WebView?,
+                                request: WebResourceRequest?,
+                                error: WebResourceError?
+                            ) {
+                                if (request?.isForMainFrame == true) {
+                                    hasError = true
+                                    isLoading = false
+                                }
+                            }
+
+                            override fun shouldOverrideUrlLoading(
+                                view: WebView?,
+                                request: WebResourceRequest?
+                            ): Boolean {
+                                val target = request?.url ?: return false
+                                val scheme = target.scheme?.lowercase().orEmpty()
+                                if (scheme == "tel" || scheme == "mailto" || scheme == "sms" || scheme == "whatsapp") {
+                                    runCatching {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, target))
+                                    }
+                                    return true
+                                }
+                                if (allowedHost.isNotEmpty() && target.host != allowedHost) {
+                                    runCatching {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, target))
+                                    }
+                                    return true
+                                }
+                                return false
+                            }
+                        }
+                        loadUrl(appUrl)
+                        webViewInstance = this
+                        onWebViewCreated(this)
+                    }
+                }
+            )
+
+            if (isLoading && !hasError && progress in 1..99) {
+                LinearProgressIndicator(
+                    progress = { progress / 100f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .align(Alignment.TopCenter),
+                    color = BrandAmber,
+                    trackColor = Color.Transparent
+                )
+            }
+
+            if (hasError) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(CanvasBg)
+                        .padding(28.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "تعذر الاتصال بمطاعم مصر",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Obsidian,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.",
+                        fontSize = 14.sp,
+                        color = Color(0xFF5B5E63),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Button(
+                        onClick = {
+                            hasError = false
+                            isLoading = true
+                            webViewInstance?.loadUrl(appUrl)
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = BrandAmber),
+                        modifier = Modifier.height(48.dp)
+                    ) {
+                        Text(
+                            text = "إعادة المحاولة",
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+========================================================================
+FILE: customer-android/app/src/main/res/values/strings.xml
+========================================================================
+<resources>
+    <string name="app_name">مطاعم مصر</string>
+    <string name="electronic_payment_coming_soon">الدفع الإلكتروني سيكون متاحًا قريبًا.</string>
+    <string name="payment_cod">الدفع عند الاستلام</string>
+    <string name="payment_pickup">الدفع عند استلام الطلب من المطعم</string>
+    <string name="payment_electronic_label">الدفع الإلكتروني — قريبًا</string>
+</resources>
+
+
+========================================================================
+FILE: customer-android/app/src/main/res/values/themes.xml
+========================================================================
+<resources>
+    <style name="Theme.Mat3amMasr" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#111315</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+    </style>
+</resources>
+
+
+========================================================================
+FILE: customer-android/build.gradle.kts
+========================================================================
+plugins {
+    id("com.android.application") version "8.7.2" apply false
+    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
+}
+
+
+========================================================================
+FILE: customer-android/settings.gradle.kts
+========================================================================
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "Mat3amMasrCustomer"
+include(":app")
+
+
+========================================================================
+FILE: customer.html
+========================================================================
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>مطاعم مصر | اطلب أشهى المأكولات</title>
+    <meta name="description" content="تطبيق عملاء مطاعم مصر لاكتشاف أفضل المطاعم في مصر وطلب الطعام مع تتبع لحظي للطلبات." />
+    <meta name="theme-color" content="#B85A14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="مطاعم مصر" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#FAFAF8] text-[#111315] antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/entries/customer.tsx"></script>
+  </body>
+</html>
+
+
+========================================================================
+FILE: index.html
+========================================================================
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>مطاعم مصر | اطلب أشهى المأكولات</title>
+    <meta name="description" content="تطبيق عملاء مطاعم مصر لاكتشاف أفضل المطاعم في مصر وطلب الطعام مع تتبع لحظي للطلبات." />
+    <meta property="og:title" content="مطاعم مصر | اطلب أشهى المأكولات" />
+    <meta property="og:description" content="اكتشف أفضل مطاعم مصر واطلب مباشرة مع تتبع لحظي." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#B85A14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="مطاعم مصر" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#FAFAF8] text-[#111315] antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+
+========================================================================
+FILE: src/App.tsx
+========================================================================
+import { CustomerApp } from './apps/customer/CustomerApp.tsx';
+
+export default function App() {
+  return <CustomerApp />;
+}
+
+
+========================================================================
+FILE: src/apps/customer/CustomerApp.tsx
+========================================================================
+import {
+  ArrowRight,
+  Award,
+  Bell,
+  Clock,
+  CreditCard,
+  Heart,
+  Home,
+  LogOut,
+  MapPin,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Star,
+  Store,
+  Trash2,
+  User,
+  X,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type {
+  Banner,
+  Coupon,
+  CustomerAddress,
+  FulfillmentType,
+  MenuItem,
+  NotificationItem,
+  Order,
+  PaymentMethod,
+  Restaurant,
+  Review,
+  SafeUser,
+} from '../../../shared-backend/types.ts';
+import { BrandMark } from '../../components/BrandMark.tsx';
+import { ImageWithFallback } from '../../components/ImageWithFallback.tsx';
+import { OfflineIndicator } from '../../components/OfflineIndicator.tsx';
+import { PWAInstallButton } from '../../components/PWAInstallButton.tsx';
+import { apiRequest, connectRealtimeSocket, isDemoClient, setPortalToken } from '../../lib/api.ts';
+import { formatDateTime, formatEgp } from '../../lib/format.ts';
+import { DishModal, type CartDraft } from './DishModal.tsx';
+import { OrderTracker } from './OrderTracker.tsx';
+
+type CustomerView = 'home' | 'restaurant' | 'orders' | 'favorites' | 'account';
+
+interface HomePayload {
+  banners: Banner[];
+  restaurants: Restaurant[];
+  featuredItems: MenuItem[];
+  categories: string[];
+  serviceAreas: string[];
+  coupons: Coupon[];
+  paymentMethods: Array<{
+    id: PaymentMethod;
+    label: string;
+    description: string;
+    available: boolean;
+    statusTag?: string;
+    unavailableMessage?: string;
+  }>;
+  serviceFeeAmount: number;
+}
+
+export function CustomerApp() {
+  const [view, setView] = useState<CustomerView>('home');
+  const [homeData, setHomeData] = useState<HomePayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [category, setCategory] = useState('الكل');
+  const [sort, setSort] = useState('rating');
+  const [priceTier, setPriceTier] = useState('الكل');
+
+  const [activeRestaurant, setActiveRestaurant] = useState<Restaurant | null>(null);
+  const [activeMenu, setActiveMenu] = useState<MenuItem[]>([]);
+  const [activeReviews, setActiveReviews] = useState<Review[]>([]);
+  const [selectedBranchId, setSelectedBranchId] = useState('');
+
+  const [dishModalItem, setDishModalItem] = useState<MenuItem | null>(null);
+  const [cart, setCart] = useState<CartDraft[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+
+  const [user, setUser] = useState<SafeUser | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
+  const [authError, setAuthError] = useState('');
+  const [authForm, setAuthForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+  });
+
+  // Checkout state
+  const [fulfillmentType, setFulfillmentType] = useState<FulfillmentType>('restaurant_delivery');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash_on_delivery');
+  const [paymentNotice, setPaymentNotice] = useState('');
+  const [selectedAddressId, setSelectedAddressId] = useState('');
+  const [checkoutName, setCheckoutName] = useState('');
+  const [checkoutPhone, setCheckoutPhone] = useState('');
+  const [orderNotes, setOrderNotes] = useState('');
+  const [scheduledFor, setScheduledFor] = useState('');
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    title: string;
+    discountAmount: number;
+  } | null>(null);
+  const [checkoutError, setCheckoutError] = useState('');
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [toast, setToast] = useState('');
+
+  // Address form
+  const [showCheckoutAddressForm, setShowCheckoutAddressForm] = useState(false);
+  const [newAddress, setNewAddress] = useState({
+    label: 'المنزل',
+    city: 'أسوان',
+    area: '',
+    street: '',
+    building: '',
+    apartment: '',
+    notes: '',
+  });
+  const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
+  const [complaintForm, setComplaintForm] = useState({ subject: '', message: '' });
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3400);
+  }, []);
+
+  const fetchHome = useCallback(async () => {
+    try {
+      const data = await apiRequest<HomePayload>('customer', '/api/public/home');
+      setHomeData(data);
+    } catch {
+      showToast('تعذر تحميل قائمة المطاعم. حاول مرة أخرى.');
+    } finally {
+      setLoading(false);
+    }
+  }, [showToast]);
+
+  const fetchAccountData = useCallback(async () => {
+    try {
+      const [ordRes, ntfRes] = await Promise.all([
+        apiRequest<{ orders: Order[] }>('customer', '/api/customer/orders'),
+        apiRequest<{ notifications: NotificationItem[] }>('customer', '/api/customer/notifications'),
+      ]);
+      setOrders(ordRes.orders);
+      setNotifications(ntfRes.notifications);
+    } catch {
+      // Ignore if unauthenticated
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchHome();
+  }, [fetchHome]);
+
+  useEffect(() => {
+    if (!isDemoClient() || user) return;
+    let cancelled = false;
+    apiRequest<{ token: string; user: SafeUser }>('customer', '/api/demo/auto-login', {
+      method: 'POST',
+      body: JSON.stringify({ role: 'customer' }),
+    })
+      .then((res) => {
+        if (cancelled) return;
+        setPortalToken('customer', res.token);
+        setUser(res.user);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchAccountData();
+      if (!selectedAddressId && user.addresses[0]) {
+        setSelectedAddressId(user.addresses[0].id);
+      }
+      setCheckoutName((prev) => prev || user.name || '');
+      setCheckoutPhone((prev) => prev || user.phone || '');
+    } else {
+      setCheckoutName('');
+      setCheckoutPhone('');
+    }
+  }, [user, fetchAccountData, selectedAddressId]);
+
+  // Real-time WebSocket sync
+  useEffect(() => {
+    return connectRealtimeSocket(
+      { channel: 'customer', userId: user?.id },
+      (event, payload) => {
+        if (event === 'order:updated' || event === 'order:created') {
+          const updated = payload as Order;
+          if (!user || updated.customerId !== user.id) return;
+          setOrders((prev) => {
+            const exists = prev.some((o) => o.id === updated.id);
+            if (exists) return prev.map((o) => (o.id === updated.id ? updated : o));
+            return [updated, ...prev];
+          });
+          showToast(`تحديث للطلب ${updated.orderNumber}`);
+        } else if (event === 'catalog:updated' || event === 'payment:updated') {
+          fetchHome();
+          if (activeRestaurant) {
+            apiRequest<{ restaurant: Restaurant; menuItems: MenuItem[]; reviews: Review[] }>(
+              'customer',
+              `/api/public/restaurants/${activeRestaurant.id}`
+            )
+              .then((res) => {
+                setActiveRestaurant(res.restaurant);
+                setActiveMenu(res.menuItems);
+                setActiveReviews(res.reviews);
+              })
+              .catch(() => {});
+          }
+        } else if (event === 'notification:created') {
+          const ntf = payload as NotificationItem;
+          if (ntf.audience === 'all' || (ntf.audience === 'customer' && (!ntf.targetUserId || ntf.targetUserId === user?.id))) {
+            setNotifications((prev) => (prev.some((n) => n.id === ntf.id) ? prev : [ntf, ...prev]));
+          }
+        }
+      }
+    );
+  }, [user, activeRestaurant, fetchHome, showToast]);
+
+  const openRestaurant = async (restId: string) => {
+    try {
+      const res = await apiRequest<{ restaurant: Restaurant; menuItems: MenuItem[]; reviews: Review[] }>(
+        'customer',
+        `/api/public/restaurants/${restId}`
+      );
+      setActiveRestaurant(res.restaurant);
+      setActiveMenu(res.menuItems);
+      setActiveReviews(res.reviews);
+      setSelectedBranchId(res.restaurant.branches[0]?.id || '');
+      setView('restaurant');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      showToast('المطعم غير متاح حاليًا.');
+    }
+  };
+
+  const filteredRestaurants = useMemo(() => {
+    if (!homeData) return [];
+    let list = [...homeData.restaurants];
+    if (category !== 'الكل') list = list.filter((r) => r.category === category);
+    if (priceTier !== 'الكل') list = list.filter((r) => r.priceTier === priceTier);
+    if (sort === 'delivery') list.sort((a, b) => a.deliveryFee - b.deliveryFee);
+    else if (sort === 'time') list.sort((a, b) => a.prepMinutes - b.prepMinutes);
+    else if (sort === 'newest') list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    else list.sort((a, b) => b.rating - a.rating);
+    return list;
+  }, [homeData, category, priceTier, sort]);
+
+  const cartRestaurant = useMemo(() => {
+    if (!cart.length || !homeData) return null;
+    return homeData.restaurants.find((r) => r.id === cart[0].restaurantId) || activeRestaurant;
+  }, [cart, homeData, activeRestaurant]);
+
+  const cartBranch = useMemo(() => {
+    if (!cartRestaurant) return null;
+    return (
+      cartRestaurant.branches.find((b) => b.id === selectedBranchId) || cartRestaurant.branches[0]
+    );
+  }, [cartRestaurant, selectedBranchId]);
+
+  const cartSubtotal = useMemo(
+    () => cart.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0),
+    [cart]
+  );
+  const serviceFee = cart.length > 0 ? homeData?.serviceFeeAmount ?? 10 : 0;
+  const deliveryFee =
+    cart.length > 0 && fulfillmentType === 'restaurant_delivery'
+      ? cartBranch?.deliveryFee ?? cartRestaurant?.deliveryFee ?? 0
+      : 0;
+  const discountAmount = appliedCoupon?.discountAmount ?? 0;
+  const cartTotal = Math.max(0, cartSubtotal - discountAmount + deliveryFee + serviceFee);
+
+  const handleAddToCart = (draft: CartDraft) => {
+    if (cart.length > 0 && cart[0].restaurantId !== draft.restaurantId) {
+      setCart([draft]);
+      setAppliedCoupon(null);
+      showToast('تم تحديث السلة بأصناف المطعم الجديد.');
+    } else {
+      setCart((prev) => [...prev, draft]);
+      showToast(`تمت إضافة "${draft.menuItem.name}" إلى السلة.`);
+    }
+    setDishModalItem(null);
+  };
+
+  const handleApplyCoupon = async () => {
+    setCheckoutError('');
+    if (!couponInput.trim()) return;
+    try {
+      const res = await apiRequest<{
+        coupon: { code: string; title: string; discountAmount: number };
+      }>('customer', '/api/public/coupons/validate', {
+        method: 'POST',
+        body: JSON.stringify({ code: couponInput.trim(), subtotal: cartSubtotal }),
+      });
+      setAppliedCoupon(res.coupon);
+      showToast(`تم تطبيق كوبون الخصم ${res.coupon.code}.`);
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCheckoutError(err instanceof Error ? err.message : 'تعذر تطبيق الكوبون.');
+    }
+  };
+
+  const handleSelectPayment = (method: PaymentMethod, available: boolean, msg?: string) => {
+    setCheckoutError('');
+    if (method === 'electronic_coming_soon' && !available) {
+      setPaymentMethod('electronic_coming_soon');
+      setPaymentNotice(msg || 'الدفع الإلكتروني سيكون متاحًا قريبًا.');
+      return;
+    }
+    setPaymentNotice('');
+    setPaymentMethod(method);
+    if (method === 'pay_at_pickup') {
+      setFulfillmentType('pickup');
+    }
+  };
+
+  const handlePlaceOrder = async () => {
+    setCheckoutError('');
+    if (!user) {
+      setAuthModalOpen(true);
+      return;
+    }
+    if (paymentMethod === 'electronic_coming_soon') {
+      const methodInfo = homeData?.paymentMethods.find((m) => m.id === 'electronic_coming_soon');
+      if (!methodInfo?.available) {
+        setCheckoutError(methodInfo?.unavailableMessage || 'الدفع الإلكتروني سيكون متاحًا قريبًا.');
+        return;
+      }
+    }
+    if (!cartRestaurant || !cartBranch || cart.length === 0) return;
+    if (cartRestaurant.acceptingOrders === false) {
+      setCheckoutError('المطعم مغلق مؤقتًا ولا يستقبل طلبات جديدة حاليًا.');
+      return;
+    }
+
+    const trimmedName = checkoutName.trim();
+    const trimmedPhone = checkoutPhone.trim();
+    if (trimmedName.length < 2) {
+      setCheckoutError('يرجى إدخال اسم المستلم الكامل لإتمام الطلب.');
+      return;
+    }
+    if (trimmedPhone.length < 8) {
+      setCheckoutError('يرجى إدخال رقم هاتف صحيح للتواصل بخصوص الطلب.');
+      return;
+    }
+    if (fulfillmentType === 'restaurant_delivery' && !selectedAddressId) {
+      setShowCheckoutAddressForm(true);
+      setCheckoutError('يرجى إدخال وحفظ عنوان التوصيل الكامل قبل تأكيد الطلب.');
+      return;
+    }
+
+    setPlacingOrder(true);
+    try {
+      const res = await apiRequest<{ order: Order }>('customer', '/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          restaurantId: cartRestaurant.id,
+          branchId: cartBranch.id,
+          fulfillmentType,
+          customerName: trimmedName,
+          customerPhone: trimmedPhone,
+          addressId: fulfillmentType === 'restaurant_delivery' ? selectedAddressId : undefined,
+          scheduledFor: scheduledFor || undefined,
+          orderNotes: orderNotes.trim() || undefined,
+          paymentMethod,
+          couponCode: appliedCoupon?.code,
+          items: cart.map((line) => ({
+            menuItemId: line.menuItem.id,
+            quantity: line.quantity,
+            selectedOptionIds: line.selectedOptionIds,
+            notes: line.notes || undefined,
+          })),
+        }),
+      });
+      setOrders((prev) => {
+        const exists = prev.some((o) => o.id === res.order.id);
+        return exists
+          ? prev.map((o) => (o.id === res.order.id ? res.order : o))
+          : [res.order, ...prev];
+      });
+      setCart([]);
+      setAppliedCoupon(null);
+      setCouponInput('');
+      setOrderNotes('');
+      setCartOpen(false);
+      setView('orders');
+      showToast(`تم إرسال طلبك رقم ${res.order.orderNumber} بنجاح.`);
+    } catch (err) {
+      setCheckoutError(err instanceof Error ? err.message : 'تعذر إرسال الطلب.');
+    } finally {
+      setPlacingOrder(false);
+    }
+  };
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    try {
+      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const body =
+        authMode === 'register'
+          ? authForm
+          : { email: authForm.email, password: authForm.password, portal: 'customer' };
+      const res = await apiRequest<{ token: string; user: SafeUser }>('customer', endpoint, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      });
+      setPortalToken('customer', res.token);
+      setUser(res.user);
+      setAuthModalOpen(false);
+      setAuthForm({ name: '', email: '', phone: '', password: '' });
+      showToast(`أهلاً بك ${res.user.name}`);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'تعذر تسجيل الدخول.');
+    }
+  };
+
+  const handleLogout = async () => {
+    await apiRequest('customer', '/api/auth/logout', { method: 'POST' }).catch(() => {});
+    setPortalToken('customer', null);
+    setUser(null);
+    setOrders([]);
+    setNotifications([]);
+    setView('home');
+  };
+
+  const handleToggleFavorite = async (restId: string) => {
+    if (!user) {
+      setAuthModalOpen(true);
+      return;
+    }
+    try {
+      const res = await apiRequest<{ favoriteRestaurantIds: string[] }>(
+        'customer',
+        `/api/customer/favorites/${restId}`,
+        { method: 'POST' }
+      );
+      setUser({ ...user, favoriteRestaurantIds: res.favoriteRestaurantIds });
+    } catch {
+      showToast('تعذر تحديث المفضلة.');
+    }
+  };
+
+  const handleCancelOrder = async (orderId: string) => {
+    try {
+      const res = await apiRequest<{ order: Order }>('customer', `/api/orders/${orderId}/cancel`, {
+        method: 'POST',
+        body: JSON.stringify({ reason: 'إلغاء بناءً على طلب العميل' }),
+      });
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? res.order : o)));
+      showToast('تم إلغاء الطلب.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'تعذر إلغاء الطلب.');
+    }
+  };
+
+  const handleReorder = (order: Order) => {
+    openRestaurant(order.restaurantId);
+    showToast(`تم فتح قائمة ${order.restaurantName} لإعادة الطلب.`);
+  };
+
+  const handleAddAddress = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    try {
+      const res = await apiRequest<{ addresses: CustomerAddress[] }>(
+        'customer',
+        '/api/customer/addresses',
+        { method: 'POST', body: JSON.stringify({ ...newAddress, isDefault: true }) }
+      );
+      setUser({ ...user, addresses: res.addresses });
+      setSelectedAddressId(res.addresses[res.addresses.length - 1]?.id || '');
+      setNewAddress({ label: 'المنزل', city: 'أسوان', area: '', street: '', building: '', apartment: '', notes: '' });
+      setShowCheckoutAddressForm(false);
+      showToast('تم حفظ العنوان الجديد.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'تعذر حفظ العنوان.');
+    }
+  };
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      setAuthModalOpen(true);
+      return;
+    }
+    if (!activeRestaurant) return;
+    try {
+      const res = await apiRequest<{ review: Review }>('customer', '/api/customer/reviews', {
+        method: 'POST',
+        body: JSON.stringify({ restaurantId: activeRestaurant.id, ...reviewForm }),
+      });
+      setActiveReviews((prev) => [res.review, ...prev]);
+      setReviewForm({ rating: 5, comment: '' });
+      showToast('شكرًا لك! تم نشر تقييمك.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'تعذر إرسال التقييم.');
+    }
+  };
+
+  const handleSubmitComplaint = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    try {
+      await apiRequest('customer', '/api/customer/complaints', {
+        method: 'POST',
+        body: JSON.stringify(complaintForm),
+      });
+      setComplaintForm({ subject: '', message: '' });
+      showToast('تم إرسال طلب الدعم بنجاح وسنتابع معك قريبًا.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'تعذر إرسال الطلب.');
+    }
+  };
+
+  const cartCount = cart.reduce((s, c) => s + c.quantity, 0);
+  const unreadNotifs = notifications.filter((n) => !n.read).length;
+
+  return (
+    <div className="min-h-screen bg-[#FAFAF8] text-[#111315] pb-20 lg:pb-10">
+      <OfflineIndicator />
+      {/* Clean 3-Zone Top Bar */}
+      <header className="sticky top-0 z-30 bg-[#FAFAF8]/95 backdrop-blur-md border-b border-[#E4E2DC] no-print">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
+          <button
+            type="button"
+            onClick={() => setView('home')}
+            className="whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <BrandMark compact />
+          </button>
+
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#5B5E63]">
+            <button
+              onClick={() => setView('home')}
+              className={`hover:text-[#111315] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${view === 'home' || view === 'restaurant' ? 'text-[#111315] font-bold' : ''}`}
+            >
+              اكتشف المطاعم
+            </button>
+            <button
+              onClick={() => setView('orders')}
+              className={`hover:text-[#111315] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${view === 'orders' ? 'text-[#111315] font-bold' : ''}`}
+            >
+              طلباتي
+            </button>
+            <button
+              onClick={() => setView('favorites')}
+              className={`hover:text-[#111315] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${view === 'favorites' ? 'text-[#111315] font-bold' : ''}`}
+            >
+              المفضلة
+            </button>
+            <button
+              onClick={() => (user ? setView('account') : setAuthModalOpen(true))}
+              className={`hover:text-[#111315] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${view === 'account' ? 'text-[#111315] font-bold' : ''}`}
+            >
+              {user ? user.name : 'حسابي'}
+            </button>
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton />
+            {user && (
+              <button
+                type="button"
+                onClick={() => setNotifOpen((o) => !o)}
+                aria-label="الإشعارات"
+                className="relative w-10 h-10 rounded-xl border border-[#E4E2DC] bg-white flex items-center justify-center hover:border-[#111315] transition-colors cursor-pointer"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadNotifs > 0 && (
+                  <span className="absolute -top-1 -left-1 min-w-5 h-5 px-1 rounded-full bg-[#B85A14] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                    {unreadNotifs}
+                  </span>
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="h-10 px-4 rounded-xl bg-[#111315] hover:bg-[#B85A14] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>السلة</span>
+              <span className="tabular-nums opacity-90">({cartCount})</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Notifications Popover */}
+      {notifOpen && (
+        <div className="fixed top-[72px] left-4 sm:left-8 z-40 w-[340px] max-w-[92vw] bg-white rounded-2xl border border-[#E4E2DC] shadow-2xl p-4 animate-slide-up">
+          <div className="flex items-center justify-between mb-3">
+            <h4 className="font-display font-bold text-sm">الإشعارات</h4>
+            <button onClick={() => setNotifOpen(false)} className="text-[#5B5E63] hover:text-[#111315] cursor-pointer">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          {notifications.length === 0 ? (
+            <p className="text-xs text-[#5B5E63] py-6 text-center">لا توجد إشعارات جديدة.</p>
+          ) : (
+            <div className="max-h-72 overflow-y-auto divide-y divide-[#F0EFEA]">
+              {notifications.map((n) => (
+                <div key={n.id} className="py-2.5">
+                  <div className="text-sm font-semibold text-[#111315]">{n.title}</div>
+                  <div className="text-xs text-[#5B5E63] mt-0.5">{n.body}</div>
+                  <div className="text-[11px] text-[#8C8F94] mt-1">{formatDateTime(n.createdAt)}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-8">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-72 rounded-3xl bg-[#ECEAE4] animate-pulse" />
+            ))}
+          </div>
+        ) : view === 'home' && homeData ? (
+          <div className="space-y-12">
+            {/* Hero Campaign + Search & Location Bar */}
+            <section className="relative rounded-3xl overflow-hidden bg-[#111315] min-h-[340px] sm:min-h-[390px] flex items-end shadow-[0_24px_55px_-26px_rgba(17,19,21,0.3)]">
+              <ImageWithFallback
+                src={homeData.banners[0]?.imageUrl}
+                alt={homeData.banners[0]?.title || 'مطاعم مصر'}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
+
+              <div className="relative z-10 w-full p-6 sm:p-10 space-y-6">
+                <div className="max-w-2xl text-white">
+                  <p className="text-xs sm:text-sm text-white/80 mb-2">
+                    توصيل مباشر من المطعم أو استلام من الفرع · كود خصم MASR15
+                  </p>
+                  <h1 className="font-display font-extrabold text-[clamp(1.85rem,3.6vw,3rem)] leading-[1.2]">
+                    {homeData.banners[0]?.title || 'أشهى أكلات مصر توصلك لحد باب بيتك'}
+                  </h1>
+                  <p className="text-sm sm:text-base text-white/85 mt-2 leading-relaxed">
+                    {homeData.banners[0]?.subtitle}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Interactive Category Filter + Sort Bar */}
+            <section className="space-y-5">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                  {['الكل', ...homeData.categories].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategory(cat)}
+                      className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                        category === cat
+                          ? 'bg-[#111315] text-white'
+                          : 'bg-white border border-[#E4E2DC] text-[#5B5E63] hover:text-[#111315]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <select
+                    aria-label="مستوى السعر"
+                    value={priceTier}
+                    onChange={(e) => setPriceTier(e.target.value)}
+                    className="h-10 rounded-xl border border-[#E4E2DC] bg-white px-3 text-sm text-[#111315] cursor-pointer"
+                  >
+                    <option value="الكل">كل الأسعار</option>
+                    <option value="اقتصادي">اقتصادي</option>
+                    <option value="متوسط">متوسط</option>
+                    <option value="فاخر">فاخر</option>
+                  </select>
+                  <select
+                    aria-label="ترتيب المطاعم"
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value)}
+                    className="h-10 rounded-xl border border-[#E4E2DC] bg-white px-3 text-sm text-[#111315] cursor-pointer"
+                  >
+                    <option value="rating">الأعلى تقييمًا</option>
+                    <option value="time">الأسرع تجهيزًا</option>
+                    <option value="delivery">الأقل توصيلاً</option>
+                    <option value="newest">المطاعم الجديدة</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Restaurants Grid */}
+              {filteredRestaurants.length === 0 ? (
+                <div className="bg-white rounded-3xl border border-[#E4E2DC] p-12 text-center">
+                  <Store className="w-10 h-10 text-[#8C8F94] mx-auto mb-3" />
+                  <h3 className="font-display font-bold text-lg text-[#111315]">
+                    لا توجد مطاعم مطابقة لبحثك حاليًا
+                  </h3>
+                  <p className="text-sm text-[#5B5E63] mt-1">جرّب تغيير المنطقة أو التصنيف أو مسح البحث.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                  {filteredRestaurants.map((rest) => {
+                    const isFav = user?.favoriteRestaurantIds.includes(rest.id);
+                    return (
+                      <article
+                        key={rest.id}
+                        className="group bg-white rounded-3xl overflow-hidden border border-[#E4E2DC] hover:border-[#B85A14]/50 hover:shadow-[0_18px_40px_-22px_rgba(17,19,21,0.18)] transition-all duration-200 flex flex-col cursor-pointer"
+                        onClick={() => openRestaurant(rest.id)}
+                      >
+                        <div className="relative aspect-[4/3] bg-[#F1F0EC] overflow-hidden">
+                          <ImageWithFallback
+                            src={rest.coverUrl}
+                            alt={rest.name}
+                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                          <button
+                            type="button"
+                            aria-label={isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleFavorite(rest.id);
+                            }}
+                            className="absolute top-3.5 left-3.5 w-10 h-10 rounded-full bg-white/95 flex items-center justify-center shadow-sm hover:bg-white cursor-pointer"
+                          >
+                            <Heart
+                              className={`w-4 h-4 ${
+                                isFav ? 'fill-[#B91C1C] text-[#B91C1C]' : 'text-[#111315]'
+                              }`}
+                            />
+                          </button>
+                          <div
+                            className={`absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${
+                              rest.acceptingOrders !== false
+                                ? 'bg-[#0F766E]/95 text-white'
+                                : 'bg-[#B91C1C]/95 text-white'
+                            }`}
+                          >
+                            {rest.acceptingOrders !== false ? 'مفتوح الآن' : 'مغلق مؤقتًا'}
+                          </div>
+                          <div className="absolute bottom-3.5 right-3.5 flex items-center gap-1.5 text-white text-xs font-semibold">
+                            <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" />
+                            <span className="tabular-nums">{rest.rating}</span>
+                            <span className="text-white/75 tabular-nums">({rest.reviewCount})</span>
+                          </div>
+                        </div>
+
+                        <div className="p-5 flex-1 flex flex-col">
+                          <div className="text-xs text-[#5B5E63] mb-1">
+                            {rest.category} · {rest.priceTier}
+                          </div>
+                          <h3 className="font-display font-bold text-lg text-[#111315] group-hover:text-[#B85A14] transition-colors">
+                            {rest.name}
+                          </h3>
+                          <p className="text-sm text-[#5B5E63] line-clamp-2 mt-1.5 flex-1 leading-relaxed">
+                            {rest.description}
+                          </p>
+                          <div className="pt-4 mt-4 border-t border-[#F0EFEA] flex items-center justify-between text-xs text-[#5B5E63]">
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5" />
+                              <span className="tabular-nums">{rest.prepMinutes} دقيقة</span>
+                            </span>
+                            <span className="tabular-nums">
+                              توصيل المطعم {formatEgp(rest.deliveryFee)}
+                            </span>
+                            <span className="tabular-nums">
+                              أدنى طلب {formatEgp(rest.minOrder)}
+                            </span>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            {/* Featured Dishes Strip */}
+            <section className="space-y-5">
+              <div className="flex items-end justify-between">
+                <div>
+                  <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#111315]">
+                    أطباق مختارة اليوم
+                  </h2>
+                  <p className="text-sm text-[#5B5E63] mt-1">
+                    الأكثر طلبًا وتقييمًا من مطاعم القاهرة والإسكندرية
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {homeData.featuredItems.slice(0, 6).map((dish) => {
+                  const rest = homeData.restaurants.find((r) => r.id === dish.restaurantId);
+                  return (
+                    <button
+                      key={dish.id}
+                      type="button"
+                      onClick={() => {
+                        if (rest) {
+                          setActiveRestaurant(rest);
+                          setSelectedBranchId(rest.branches[0]?.id || '');
+                        }
+                        setDishModalItem(dish);
+                      }}
+                      className="text-right bg-white rounded-2xl border border-[#E4E2DC] p-3.5 flex items-center gap-4 hover:border-[#B85A14]/60 transition-colors cursor-pointer"
+                    >
+                      <ImageWithFallback
+                        src={dish.imageUrl}
+                        alt={dish.name}
+                        className="w-24 h-24 rounded-xl object-cover shrink-0 bg-[#F1F0EC]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs text-[#5B5E63] truncate">{rest?.name}</div>
+                        <div className="font-display font-bold text-base text-[#111315] line-clamp-1 mt-0.5">
+                          {dish.name}
+                        </div>
+                        <div className="text-sm font-bold text-[#B85A14] tabular-nums mt-2">
+                          {formatEgp(dish.basePrice)}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+        ) : view === 'restaurant' && activeRestaurant ? (
+          <div className="space-y-8 animate-fade-in">
+            <button
+              type="button"
+              onClick={() => setView('home')}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#5B5E63] hover:text-[#111315] cursor-pointer"
+            >
+              <ArrowRight className="w-4 h-4" />
+              <span>العودة إلى قائمة المطاعم</span>
+            </button>
+
+            {/* Restaurant Cover Profile */}
+            <div className="bg-white rounded-3xl overflow-hidden border border-[#E4E2DC]">
+              <div className="relative h-56 sm:h-72 bg-[#111315]">
+                <ImageWithFallback
+                  src={activeRestaurant.coverUrl}
+                  alt={activeRestaurant.name}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                <div className="absolute bottom-5 right-6 left-6 text-white flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-white/80 mb-1.5">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                          activeRestaurant.acceptingOrders !== false
+                            ? 'bg-[#0F766E] text-white'
+                            : 'bg-[#B91C1C] text-white'
+                        }`}
+                      >
+                        {activeRestaurant.acceptingOrders !== false ? 'مفتوح الآن للطلبات' : 'مغلق مؤقتًا'}
+                      </span>
+                      <span>
+                        {activeRestaurant.category} · {activeRestaurant.openingHours}
+                      </span>
+                    </div>
+                    <h1 className="font-display font-extrabold text-2xl sm:text-4xl">
+                      {activeRestaurant.name}
+                    </h1>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-sm font-bold">
+                    <Star className="w-4 h-4 fill-[#F59E0B] text-[#F59E0B]" />
+                    <span className="tabular-nums">{activeRestaurant.rating}</span>
+                    <span className="text-white/75 font-normal tabular-nums">
+                      ({activeRestaurant.reviewCount} تقييم)
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <p className="text-sm leading-relaxed text-[#4E5156] max-w-2xl">
+                  {activeRestaurant.description}
+                </p>
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <label className="text-xs text-[#5B5E63] font-medium">الفرع:</label>
+                  <select
+                    value={selectedBranchId}
+                    onChange={(e) => setSelectedBranchId(e.target.value)}
+                    className="h-10 rounded-xl border border-[#DBD8D0] bg-[#FAFAF8] px-3 text-sm font-semibold text-[#111315]"
+                  >
+                    {activeRestaurant.branches.map((br) => (
+                      <option key={br.id} value={br.id}>
+                        {br.name} ({br.deliveryFee} ج.م توصيل)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              {activeRestaurant.acceptingOrders === false && (
+                <div className="px-6 py-3 bg-[#FEF2F2] border-t border-[#FECACA] text-[#B91C1C] text-xs font-bold">
+                  هذا المطعم مغلق مؤقتًا حاليًا ولا يستقبل طلبات جديدة. يمكنك تصفح القائمة وسيتاح الطلب فور إعادة فتحه.
+                </div>
+              )}
+            </div>
+
+            {/* Menu Items */}
+            <section className="space-y-4">
+              <h2 className="font-display font-extrabold text-2xl text-[#111315]">قائمة الطعام</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {activeMenu.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-white rounded-2xl border border-[#E4E2DC] p-4 flex gap-4 hover:border-[#B85A14]/50 transition-colors"
+                  >
+                    <ImageWithFallback
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-28 h-28 rounded-xl object-cover shrink-0 bg-[#F1F0EC]"
+                    />
+                    <div className="flex-1 min-w-0 flex flex-col">
+                      <div className="text-xs text-[#5B5E63]">{item.category}</div>
+                      <h3 className="font-display font-bold text-base text-[#111315] mt-0.5">
+                        {item.name}
+                      </h3>
+                      <p className="text-xs text-[#5B5E63] line-clamp-2 mt-1 flex-1 leading-relaxed">
+                        {item.description}
+                      </p>
+                      <div className="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-[#F2F1EC]">
+                        <span className="font-bold text-[#111315] tabular-nums">
+                          {formatEgp(item.basePrice)}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={!item.isAvailable}
+                          onClick={() => setDishModalItem(item)}
+                          className="px-4 py-1.5 rounded-lg bg-[#111315] hover:bg-[#B85A14] text-white text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer"
+                        >
+                          {item.isAvailable ? 'تخصيص وإضافة' : 'غير متاح'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Reviews Section */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4">
+              <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E4E2DC] p-6 space-y-4">
+                <h3 className="font-display font-bold text-xl text-[#111315]">آراء العملاء</h3>
+                {activeReviews.length === 0 ? (
+                  <p className="text-sm text-[#5B5E63]">كن أول من يقيّم هذا المطعم.</p>
+                ) : (
+                  <div className="divide-y divide-[#F0EFEA]">
+                    {activeReviews.map((rv) => (
+                      <div key={rv.id} className="py-3.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-sm text-[#111315]">{rv.customerName}</span>
+                          <span className="text-xs font-semibold text-[#B45309] tabular-nums">
+                            {rv.rating} / ٥
+                          </span>
+                        </div>
+                        <p className="text-sm text-[#5B5E63] mt-1">{rv.comment}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <form
+                onSubmit={handleSubmitReview}
+                className="lg:col-span-5 bg-white rounded-2xl border border-[#E4E2DC] p-6 space-y-4 h-fit"
+              >
+                <h3 className="font-display font-bold text-lg text-[#111315]">أضف تقييمك</h3>
+                <div>
+                  <label className="text-xs text-[#5B5E63] block mb-1.5">التقييم</label>
+                  <select
+                    value={reviewForm.rating}
+                    onChange={(e) => setReviewForm({ ...reviewForm, rating: Number(e.target.value) })}
+                    className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm bg-[#FAFAF8]"
+                  >
+                    {[5, 4, 3, 2, 1].map((n) => (
+                      <option key={n} value={n}>
+                        {n} نجوم
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <textarea
+                  value={reviewForm.comment}
+                  onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
+                  required
+                  rows={3}
+                  placeholder="شارك تجربتك مع الطعام وجودة التغليف..."
+                  className="w-full rounded-xl border border-[#DBD8D0] px-3 py-2.5 text-sm bg-[#FAFAF8]"
+                />
+                <button
+                  type="submit"
+                  className="w-full h-11 rounded-xl bg-[#111315] hover:bg-[#B85A14] text-white text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  نشر التقييم
+                </button>
+              </form>
+            </section>
+          </div>
+        ) : view === 'orders' ? (
+          <div className="space-y-6">
+            <div>
+              <h1 className="font-display font-extrabold text-3xl text-[#111315]">طلباتي والتتبع اللحظي</h1>
+              <p className="text-sm text-[#5B5E63] mt-1">
+                يتم تحديث حالة كل طلب تلقائيًا فور تغييرها من مطعمك.
+              </p>
+            </div>
+            {!user ? (
+              <div className="bg-white rounded-3xl border border-[#E4E2DC] p-12 text-center space-y-4">
+                <p className="text-base font-medium text-[#111315]">سجّل دخولك لمتابعة طلباتك وسجل الفواتير.</p>
+                <button
+                  onClick={() => setAuthModalOpen(true)}
+                  className="px-6 py-3 rounded-xl bg-[#111315] text-white text-sm font-semibold cursor-pointer"
+                >
+                  تسجيل الدخول أو إنشاء حساب
+                </button>
+              </div>
+            ) : orders.length === 0 ? (
+              <div className="bg-white rounded-3xl border border-[#E4E2DC] p-12 text-center space-y-3">
+                <p className="font-display font-bold text-lg">لا توجد طلبات حتى الآن</p>
+                <button
+                  onClick={() => setView('home')}
+                  className="px-6 py-2.5 rounded-xl bg-[#B85A14] text-white text-sm font-semibold cursor-pointer"
+                >
+                  استكشف المطاعم الآن
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {orders.map((ord) => (
+                  <OrderTracker
+                    key={ord.id}
+                    order={ord}
+                    onCancel={handleCancelOrder}
+                    onReorder={handleReorder}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : view === 'favorites' ? (
+          <div className="space-y-6">
+            <h1 className="font-display font-extrabold text-3xl text-[#111315]">المطاعم المفضلة</h1>
+            {!user ? (
+              <div className="bg-white rounded-3xl border border-[#E4E2DC] p-12 text-center space-y-4">
+                <p className="text-sm text-[#5B5E63]">سجّل دخولك لحفظ مطاعمك المفضلة والوصول إليها بسرعة.</p>
+                <button
+                  onClick={() => setAuthModalOpen(true)}
+                  className="px-6 py-3 rounded-xl bg-[#111315] text-white text-sm font-semibold cursor-pointer"
+                >
+                  تسجيل الدخول
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {homeData?.restaurants
+                  .filter((r) => user.favoriteRestaurantIds.includes(r.id))
+                  .map((rest) => (
+                    <button
+                      key={rest.id}
+                      onClick={() => openRestaurant(rest.id)}
+                      className="text-right bg-white rounded-2xl border border-[#E4E2DC] overflow-hidden hover:border-[#B85A14] transition-colors cursor-pointer"
+                    >
+                      <ImageWithFallback
+                        src={rest.coverUrl}
+                        alt={rest.name}
+                        className="w-full aspect-[4/3] object-cover"
+                      />
+                      <div className="p-4">
+                        <div className="text-xs text-[#5B5E63]">{rest.category}</div>
+                        <div className="font-display font-bold text-lg mt-0.5">{rest.name}</div>
+                      </div>
+                    </button>
+                  ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-8">
+            {!user ? (
+              <div className="bg-white rounded-3xl border border-[#E4E2DC] p-12 text-center space-y-4">
+                <h2 className="font-display font-bold text-2xl">حساب مطاعم مصر</h2>
+                <p className="text-sm text-[#5B5E63]">تابع نقاط الولاء والعناوين المحفوظة وطلبات الدعم الفني.</p>
+                <button
+                  onClick={() => setAuthModalOpen(true)}
+                  className="px-6 py-3 rounded-xl bg-[#111315] text-white text-sm font-semibold cursor-pointer"
+                >
+                  تسجيل الدخول أو إنشاء حساب
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="bg-[#111315] text-white rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-6">
+                  <div>
+                    <div className="text-xs text-white/70 mb-1">عضوية الولاء · {user.membershipTier}</div>
+                    <h1 className="font-display font-extrabold text-3xl">{user.name}</h1>
+                    <p className="text-sm text-white/75 mt-1">
+                      {user.email} · {user.phone}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-6">
+                    <div className="text-left">
+                      <div className="flex items-center gap-1.5 text-xs text-white/70">
+                        <Award className="w-4 h-4 text-[#F59E0B]" />
+                        <span>نقاط الولاء</span>
+                      </div>
+                      <div className="font-display font-extrabold text-3xl tabular-nums mt-0.5">
+                        {user.loyaltyPoints}
+                      </div>
+                    </div>
+                    <button
+                      onClick={handleLogout}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>خروج</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Saved Addresses */}
+                  <div className="bg-white rounded-2xl border border-[#E4E2DC] p-6 space-y-5">
+                    <h3 className="font-display font-bold text-xl">العناوين المحفوظة</h3>
+                    <div className="space-y-2.5">
+                      {user.addresses.map((addr) => (
+                        <div key={addr.id} className="p-3.5 rounded-xl border border-[#ECEAE4] bg-[#FAFAF8]">
+                          <div className="font-bold text-sm text-[#111315]">{addr.label}</div>
+                          <div className="text-xs text-[#5B5E63] mt-0.5 leading-relaxed">
+                            {addr.city} — {addr.area}، {addr.street}، مبنى {addr.building}
+                            {addr.apartment ? `، شقة ${addr.apartment}` : ''}
+                            {addr.notes ? ` · ${addr.notes}` : ''}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <form onSubmit={handleAddAddress} className="grid grid-cols-2 gap-3 pt-3 border-t border-[#F0EFEA]">
+                      <input
+                        required
+                        placeholder="تسمية العنوان (المنزل / العمل)"
+                        value={newAddress.label}
+                        onChange={(e) => setNewAddress({ ...newAddress, label: e.target.value })}
+                        className="rounded-xl border border-[#DBD8D0] px-3 py-2 text-sm"
+                      />
+                      <input
+                        required
+                        placeholder="المدينة (مثال: القاهرة)"
+                        value={newAddress.city}
+                        onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
+                        className="rounded-xl border border-[#DBD8D0] px-3 py-2 text-sm"
+                      />
+                      <input
+                        required
+                        placeholder="المنطقة"
+                        value={newAddress.area}
+                        onChange={(e) => setNewAddress({ ...newAddress, area: e.target.value })}
+                        className="rounded-xl border border-[#DBD8D0] px-3 py-2 text-sm"
+                      />
+                      <input
+                        required
+                        placeholder="الشارع"
+                        value={newAddress.street}
+                        onChange={(e) => setNewAddress({ ...newAddress, street: e.target.value })}
+                        className="rounded-xl border border-[#DBD8D0] px-3 py-2 text-sm"
+                      />
+                      <input
+                        required
+                        placeholder="رقم المبنى / العمارة"
+                        value={newAddress.building}
+                        onChange={(e) => setNewAddress({ ...newAddress, building: e.target.value })}
+                        className="rounded-xl border border-[#DBD8D0] px-3 py-2 text-sm"
+                      />
+                      <input
+                        placeholder="الدور / الشقة (اختياري)"
+                        value={newAddress.apartment}
+                        onChange={(e) => setNewAddress({ ...newAddress, apartment: e.target.value })}
+                        className="rounded-xl border border-[#DBD8D0] px-3 py-2 text-sm"
+                      />
+                      <input
+                        placeholder="علامة مميزة أو تعليمات للمندوب (اختياري)"
+                        value={newAddress.notes}
+                        onChange={(e) => setNewAddress({ ...newAddress, notes: e.target.value })}
+                        className="rounded-xl border border-[#DBD8D0] px-3 py-2 text-sm col-span-2"
+                      />
+                      <button
+                        type="submit"
+                        className="col-span-2 h-10 rounded-xl bg-[#111315] text-white text-sm font-semibold hover:bg-[#B85A14] transition-colors cursor-pointer"
+                      >
+                        حفظ العنوان الجديد
+                      </button>
+                    </form>
+                  </div>
+
+                  {/* Support & Complaints */}
+                  <form
+                    onSubmit={handleSubmitComplaint}
+                    className="bg-white rounded-2xl border border-[#E4E2DC] p-6 space-y-4 h-fit"
+                  >
+                    <h3 className="font-display font-bold text-xl">الدعم والشكاوى</h3>
+                    <p className="text-xs text-[#5B5E63]">
+                      تصل رسالتك مباشرة لفريق خدمة عملاء مطاعم مصر والإدارة الرئيسية.
+                    </p>
+                    <input
+                      required
+                      placeholder="عنوان الطلب أو الشكوى"
+                      value={complaintForm.subject}
+                      onChange={(e) => setComplaintForm({ ...complaintForm, subject: e.target.value })}
+                      className="w-full rounded-xl border border-[#DBD8D0] px-3.5 py-2.5 text-sm"
+                    />
+                    <textarea
+                      required
+                      rows={4}
+                      placeholder="اشرح التفاصيل لنساعدك بأسرع وقت..."
+                      value={complaintForm.message}
+                      onChange={(e) => setComplaintForm({ ...complaintForm, message: e.target.value })}
+                      className="w-full rounded-xl border border-[#DBD8D0] px-3.5 py-2.5 text-sm"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full h-11 rounded-xl bg-[#111315] text-white text-sm font-semibold hover:bg-[#B85A14] transition-colors cursor-pointer"
+                    >
+                      إرسال طلب الدعم
+                    </button>
+                  </form>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </main>
+
+      {/* Mobile Bottom Thumb Navigation (<=15% sticky height cap) */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-16 bg-white/95 backdrop-blur-md border-t border-[#E4E2DC] grid grid-cols-4 no-print">
+        {[
+          { id: 'home' as const, label: 'الرئيسية', icon: Home },
+          { id: 'orders' as const, label: 'طلباتي', icon: Clock },
+          { id: 'favorites' as const, label: 'المفضلة', icon: Heart },
+          { id: 'account' as const, label: 'حسابي', icon: User },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active = view === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => (tab.id === 'account' && !user ? setAuthModalOpen(true) : setView(tab.id))}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer ${
+                active ? 'text-[#B85A14]' : 'text-[#5B5E63]'
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Dish Customization Modal */}
+      {dishModalItem && (
+        <DishModal
+          item={dishModalItem}
+          restaurantName={activeRestaurant?.name || ''}
+          onClose={() => setDishModalItem(null)}
+          onAdd={handleAddToCart}
+        />
+      )}
+
+      {/* Slide-over Cart & Checkout Drawer */}
+      {cartOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-start animate-fade-in"
+          onClick={() => setCartOpen(false)}
+        >
+          <div
+            className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl animate-slide-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-5 border-b border-[#E4E2DC] flex items-center justify-between">
+              <h2 className="font-display font-extrabold text-xl">سلة الطلب وإتمام الشراء</h2>
+              <button onClick={() => setCartOpen(false)} className="p-2 rounded-lg hover:bg-[#F5F4F0] cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {cart.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#5B5E63]">
+                <ShoppingBag className="w-12 h-12 opacity-30 mb-3" />
+                <p className="font-display font-bold text-base text-[#111315]">سلتك فارغة حاليًا</p>
+                <p className="text-xs mt-1">أضف وجبتك المفضلة للبدء.</p>
+              </div>
+            ) : (
+              <>
+                <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                  <div className="text-xs text-[#5B5E63]">
+                    الطلب من: <strong className="text-[#111315]">{cartRestaurant?.name}</strong>
+                  </div>
+
+                  {/* Items */}
+                  <div className="divide-y divide-[#F0EFEA]">
+                    {cart.map((line) => (
+                      <div key={line.id} className="py-3 flex gap-3">
+                        <ImageWithFallback
+                          src={line.menuItem.imageUrl}
+                          alt={line.menuItem.name}
+                          className="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F1F0EC]"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="font-bold text-sm text-[#111315]">{line.menuItem.name}</div>
+                          {line.selectedOptions.length > 0 && (
+                            <div className="text-[11px] text-[#5B5E63] mt-0.5">
+                              {line.selectedOptions.map((o) => o.optionName).join(' · ')}
+                            </div>
+                          )}
+                          <div className="flex items-center justify-between mt-2">
+                            <span className="font-bold text-sm text-[#B85A14] tabular-nums">
+                              {formatEgp(line.unitPrice * line.quantity)}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                onClick={() =>
+                                  setCart((prev) =>
+                                    prev.map((c) =>
+                                      c.id === line.id ? { ...c, quantity: Math.max(1, c.quantity - 1) } : c
+                                    )
+                                  )
+                                }
+                                className="w-7 h-7 rounded-lg border border-[#DBD8D0] flex items-center justify-center cursor-pointer"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="w-5 text-center text-xs font-bold tabular-nums">{line.quantity}</span>
+                              <button
+                                onClick={() =>
+                                  setCart((prev) =>
+                                    prev.map((c) => (c.id === line.id ? { ...c, quantity: c.quantity + 1 } : c))
+                                  )
+                                }
+                                className="w-7 h-7 rounded-lg border border-[#DBD8D0] flex items-center justify-center cursor-pointer"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                              <button
+                                onClick={() => setCart((prev) => prev.filter((c) => c.id !== line.id))}
+                                className="w-7 h-7 rounded-lg text-[#B91C1C] hover:bg-[#FEF2F2] flex items-center justify-center cursor-pointer"
+                                aria-label="حذف"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Recipient Details (Mandatory per order) */}
+                  <div className="pt-4 border-t border-[#ECEAE4] space-y-2.5">
+                    <div className="text-sm font-bold text-[#111315]">
+                      بيانات المستلم وتفاصيل الطلب <span className="text-[#B85A14] text-xs font-semibold">(مطلوب في كل طلب)</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-[#5B5E63]">الاسم الكامل *</label>
+                        <input
+                          required
+                          value={checkoutName}
+                          onChange={(e) => setCheckoutName(e.target.value)}
+                          placeholder="أدخل اسم المستلم"
+                          className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm bg-[#FAFAF8]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-[#5B5E63]">رقم الهاتف *</label>
+                        <input
+                          required
+                          type="tel"
+                          value={checkoutPhone}
+                          onChange={(e) => setCheckoutPhone(e.target.value)}
+                          placeholder="01xxxxxxxxx"
+                          className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm bg-[#FAFAF8]"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-[#5B5E63]">ملاحظة للمطعم أو التوصيل</label>
+                      <textarea
+                        value={orderNotes}
+                        onChange={(e) => setOrderNotes(e.target.value)}
+                        rows={2}
+                        placeholder="مثال: بدون بصل، الاتصال عند الوصول لبوابة العمارة..."
+                        className="w-full rounded-xl border border-[#DBD8D0] px-3 py-2 text-sm bg-[#FAFAF8]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Fulfillment */}
+                  <div className="pt-4 border-t border-[#ECEAE4] space-y-2.5">
+                    <div className="text-sm font-bold text-[#111315]">طريقة الاستلام</div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setFulfillmentType('restaurant_delivery')}
+                        className={`p-3 rounded-xl border text-xs font-semibold cursor-pointer ${
+                          fulfillmentType === 'restaurant_delivery'
+                            ? 'border-[#111315] bg-[#111315] text-white'
+                            : 'border-[#DBD8D0] bg-white text-[#111315]'
+                        }`}
+                      >
+                        توصيل بواسطة المطعم
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFulfillmentType('pickup')}
+                        className={`p-3 rounded-xl border text-xs font-semibold cursor-pointer ${
+                          fulfillmentType === 'pickup'
+                            ? 'border-[#111315] bg-[#111315] text-white'
+                            : 'border-[#DBD8D0] bg-white text-[#111315]'
+                        }`}
+                      >
+                        استلام من المطعم
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Full delivery address selector & inline creation */}
+                  {fulfillmentType === 'restaurant_delivery' && user && (() => {
+                    const selectedAddr =
+                      user.addresses.find((a) => a.id === selectedAddressId) || user.addresses[0];
+                    return (
+                      <div className="space-y-2.5 pt-3 border-t border-[#ECEAE4]">
+                        <div className="flex items-center justify-between">
+                          <label className="text-sm font-bold text-[#111315] flex items-center gap-1.5">
+                            <MapPin className="w-4 h-4 text-[#B85A14]" />
+                            <span>عنوان التوصيل</span>
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setShowCheckoutAddressForm((v) => !v)}
+                            className="text-xs font-semibold text-[#B85A14] hover:underline cursor-pointer"
+                          >
+                            {showCheckoutAddressForm ? 'إلغاء' : '+ إضافة عنوان جديد'}
+                          </button>
+                        </div>
+
+                        {user.addresses.length > 0 && !showCheckoutAddressForm && (
+                          <>
+                            <select
+                              value={selectedAddr?.id || ''}
+                              onChange={(e) => setSelectedAddressId(e.target.value)}
+                              className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm bg-[#FAFAF8]"
+                            >
+                              {user.addresses.map((addr) => (
+                                <option key={addr.id} value={addr.id}>
+                                  {addr.label} — {addr.area}، {addr.street}
+                                </option>
+                              ))}
+                            </select>
+                            {selectedAddr && (
+                              <div className="rounded-xl border border-[#ECEAE4] bg-[#FAFAF8] p-3 text-xs text-[#3C3F44] space-y-1 leading-relaxed">
+                                <div className="font-bold text-[#111315]">{selectedAddr.label}</div>
+                                <div>
+                                  {selectedAddr.city} — {selectedAddr.area}، شارع {selectedAddr.street}، مبنى{' '}
+                                  {selectedAddr.building}
+                                  {selectedAddr.apartment ? `، شقة ${selectedAddr.apartment}` : ''}
+                                </div>
+                                {selectedAddr.notes && (
+                                  <div className="text-[#5B5E63]">ملاحظات العنوان: {selectedAddr.notes}</div>
+                                )}
+                              </div>
+                            )}
+                          </>
+                        )}
+
+                        {(showCheckoutAddressForm || user.addresses.length === 0) && (
+                          <form
+                            onSubmit={handleAddAddress}
+                            className="grid grid-cols-2 gap-2 p-3 rounded-xl border border-[#E4E2DC] bg-[#FAFAF8]"
+                          >
+                            <input
+                              required
+                              placeholder="التسمية (المنزل / العمل)"
+                              value={newAddress.label}
+                              onChange={(e) => setNewAddress({ ...newAddress, label: e.target.value })}
+                              className="h-9 rounded-lg border border-[#DBD8D0] bg-white px-2.5 text-xs"
+                            />
+                            <input
+                              required
+                              placeholder="المدينة"
+                              value={newAddress.city}
+                              onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
+                              className="h-9 rounded-lg border border-[#DBD8D0] bg-white px-2.5 text-xs"
+                            />
+                            <input
+                              required
+                              placeholder="المنطقة"
+                              value={newAddress.area}
+                              onChange={(e) => setNewAddress({ ...newAddress, area: e.target.value })}
+                              className="h-9 rounded-lg border border-[#DBD8D0] bg-white px-2.5 text-xs"
+                            />
+                            <input
+                              required
+                              placeholder="الشارع"
+                              value={newAddress.street}
+                              onChange={(e) => setNewAddress({ ...newAddress, street: e.target.value })}
+                              className="h-9 rounded-lg border border-[#DBD8D0] bg-white px-2.5 text-xs"
+                            />
+                            <input
+                              required
+                              placeholder="رقم المبنى / العمارة"
+                              value={newAddress.building}
+                              onChange={(e) => setNewAddress({ ...newAddress, building: e.target.value })}
+                              className="h-9 rounded-lg border border-[#DBD8D0] bg-white px-2.5 text-xs"
+                            />
+                            <input
+                              placeholder="الدور / الشقة"
+                              value={newAddress.apartment}
+                              onChange={(e) => setNewAddress({ ...newAddress, apartment: e.target.value })}
+                              className="h-9 rounded-lg border border-[#DBD8D0] bg-white px-2.5 text-xs"
+                            />
+                            <input
+                              placeholder="علامة مميزة أو تعليمات الوصول..."
+                              value={newAddress.notes}
+                              onChange={(e) => setNewAddress({ ...newAddress, notes: e.target.value })}
+                              className="col-span-2 h-9 rounded-lg border border-[#DBD8D0] bg-white px-2.5 text-xs"
+                            />
+                            <button
+                              type="submit"
+                              className="col-span-2 h-9 rounded-lg bg-[#111315] hover:bg-[#B85A14] text-white text-xs font-semibold cursor-pointer"
+                            >
+                              حفظ العنوان واستخدامه
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  {/* Scheduled time */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-[#5B5E63]">موعد الطلب (اختياري)</label>
+                    <select
+                      value={scheduledFor}
+                      onChange={(e) => setScheduledFor(e.target.value)}
+                      className="w-full h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm bg-[#FAFAF8]"
+                    >
+                      <option value="">فوري (في أقرب وقت)</option>
+                      <option value="خلال ساعة">مجدول — خلال ساعة</option>
+                      <option value="خلال ساعتين">مجدول — خلال ساعتين</option>
+                      <option value="اليوم مساءً">مجدول — اليوم مساءً</option>
+                    </select>
+                  </div>
+
+                  {/* Coupon */}
+                  <div className="space-y-2 pt-3 border-t border-[#ECEAE4]">
+                    <div className="flex gap-2">
+                      <input
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value)}
+                        placeholder="كود الخصم (مثال: MASR15)"
+                        className="flex-1 h-10 rounded-xl border border-[#DBD8D0] px-3 text-sm bg-[#FAFAF8]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleApplyCoupon}
+                        className="px-4 h-10 rounded-xl border border-[#111315] text-sm font-semibold hover:bg-[#111315] hover:text-white transition-colors cursor-pointer"
+                      >
+                        تطبيق
+                      </button>
+                    </div>
+                    {appliedCoupon && (
+                      <div className="text-xs text-[#0F766E] font-semibold">
+                        تم تطبيق {appliedCoupon.code} — خصم {formatEgp(appliedCoupon.discountAmount)}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Payment Methods (Coming Soon Strictly Enforced) */}
+                  <div className="pt-4 border-t border-[#ECEAE4] space-y-2.5">
+                    <div className="flex items-center gap-2 text-sm font-bold text-[#111315]">
+                      <CreditCard className="w-4 h-4 text-[#B85A14]" />
+                      <span>طريقة الدفع</span>
+                    </div>
+                    <div className="space-y-2">
+                      {homeData?.paymentMethods.map((pm) => {
+                        const selected = paymentMethod === pm.id;
+                        return (
+                          <button
+                            key={pm.id}
+                            type="button"
+                            onClick={() => handleSelectPayment(pm.id, pm.available, pm.unavailableMessage)}
+                            className={`w-full text-right p-3.5 rounded-xl border transition-colors cursor-pointer ${
+                              selected
+                                ? pm.available
+                                  ? 'border-[#111315] bg-[#FAFAF8]'
+                                  : 'border-[#B45309] bg-[#FFFBEB]'
+                                : 'border-[#E4E2DC] bg-white hover:border-[#C9C5BB]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold text-sm text-[#111315]">{pm.label}</span>
+                              {!pm.available && (
+                                <span className="text-xs font-bold text-[#B45309]">
+                                  {pm.statusTag || 'قريبًا'}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs text-[#5B5E63] mt-0.5">{pm.description}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {paymentNotice && (
+                      <div className="rounded-xl bg-[#FFFBEB] border border-[#F59E0B]/40 text-[#92400E] px-3.5 py-2.5 text-sm font-semibold">
+                        {paymentNotice}
+                      </div>
+                    )}
+                  </div>
+
+                  {checkoutError && (
+                    <div className="rounded-xl bg-[#FEF2F2] text-[#B91C1C] px-3.5 py-2.5 text-sm font-medium">
+                      {checkoutError}
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-5 border-t border-[#E4E2DC] bg-[#FAFAF8] space-y-3">
+                  <div className="space-y-1 text-sm">
+                    <div className="flex justify-between text-[#5B5E63]">
+                      <span>المجموع الفرعي</span>
+                      <span className="tabular-nums">{formatEgp(cartSubtotal)}</span>
+                    </div>
+                    {discountAmount > 0 && (
+                      <div className="flex justify-between text-[#0F766E]">
+                        <span>خصم الكوبون</span>
+                        <span className="tabular-nums">- {formatEgp(discountAmount)}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between text-[#5B5E63]">
+                      <span>رسوم توصيل المطعم</span>
+                      <span className="tabular-nums">{deliveryFee === 0 ? 'مجاني' : formatEgp(deliveryFee)}</span>
+                    </div>
+                    <div className="flex justify-between text-[#5B5E63]">
+                      <span>رسوم الخدمة</span>
+                      <span className="tabular-nums">{formatEgp(serviceFee)}</span>
+                    </div>
+                    <div className="flex justify-between font-display font-extrabold text-lg text-[#111315] pt-2 border-t border-[#E4E2DC]">
+                      <span>الإجمالي النهائي</span>
+                      <span className="tabular-nums">{formatEgp(cartTotal)}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={placingOrder || cartRestaurant?.acceptingOrders === false}
+                    onClick={handlePlaceOrder}
+                    className="w-full h-12 rounded-xl bg-[#B85A14] hover:bg-[#94450B] text-white font-bold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    {cartRestaurant?.acceptingOrders === false
+                      ? 'المطعم مغلق مؤقتًا حاليًا'
+                      : placingOrder
+                        ? 'جارٍ إرسال الطلب...'
+                        : user
+                          ? 'تأكيد وإرسال الطلب'
+                          : 'سجّل دخولك لإتمام الطلب'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Auth Modal */}
+      {authModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+          onClick={() => setAuthModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 animate-slide-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <BrandMark compact />
+              <button onClick={() => setAuthModalOpen(false)} className="p-1.5 rounded-lg hover:bg-[#F5F4F0] cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div>
+              <h2 className="font-display font-extrabold text-2xl">
+                {authMode === 'register' ? 'إنشاء حساب عميل جديد' : 'تسجيل الدخول'}
+              </h2>
+              <p className="text-xs text-[#5B5E63] mt-1">
+                احفظ عناوينك وتابع طلباتك لحظيًا واكسب نقاط الولاء مع كل طلب.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-[#F1F0EC]">
+              <button
+                type="button"
+                onClick={() => setAuthMode('register')}
+                className={`py-2 rounded-lg text-sm font-semibold cursor-pointer ${authMode === 'register' ? 'bg-white shadow-xs' : 'text-[#5B5E63]'}`}
+              >
+                حساب جديد
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthMode('login')}
+                className={`py-2 rounded-lg text-sm font-semibold cursor-pointer ${authMode === 'login' ? 'bg-white shadow-xs' : 'text-[#5B5E63]'}`}
+              >
+                دخول
+              </button>
+            </div>
+            <form onSubmit={handleAuthSubmit} className="space-y-3">
+              {authMode === 'register' && (
+                <>
+                  <input
+                    required
+                    placeholder="الاسم الكامل"
+                    value={authForm.name}
+                    onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
+                    className="w-full h-11 rounded-xl border border-[#DBD8D0] px-3.5 text-sm"
+                  />
+                  <input
+                    required
+                    placeholder="رقم الهاتف (01xxxxxxxxx)"
+                    value={authForm.phone}
+                    onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
+                    className="w-full h-11 rounded-xl border border-[#DBD8D0] px-3.5 text-sm"
+                  />
+                </>
+              )}
+              <input
+                required
+                type="email"
+                placeholder="البريد الإلكتروني"
+                value={authForm.email}
+                onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                className="w-full h-11 rounded-xl border border-[#DBD8D0] px-3.5 text-sm"
+              />
+              <input
+                required
+                type="password"
+                placeholder="كلمة المرور"
+                value={authForm.password}
+                onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                className="w-full h-11 rounded-xl border border-[#DBD8D0] px-3.5 text-sm"
+              />
+              {authError && (
+                <div className="rounded-xl bg-[#FEF2F2] text-[#B91C1C] px-3.5 py-2 text-xs font-medium">
+                  {authError}
+                </div>
+              )}
+              <button
+                type="submit"
+                className="w-full h-12 rounded-xl bg-[#111315] hover:bg-[#B85A14] text-white font-bold text-sm transition-colors cursor-pointer"
+              >
+                {authMode === 'register' ? 'إنشاء الحساب والمتابعة' : 'تسجيل الدخول'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#111315] text-white text-sm font-semibold shadow-xl animate-slide-up whitespace-nowrap">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+========================================================================
+FILE: src/apps/customer/DishModal.tsx
+========================================================================
+import { Check, Minus, Plus, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import type { MenuItem, OrderSelectedOption } from '../../../shared-backend/types.ts';
+import { ImageWithFallback } from '../../components/ImageWithFallback.tsx';
+import { formatEgp } from '../../lib/format.ts';
+
+export interface CartDraft {
+  id: string;
+  restaurantId: string;
+  restaurantName: string;
+  menuItem: MenuItem;
+  quantity: number;
+  selectedOptionIds: string[];
+  selectedOptions: OrderSelectedOption[];
+  unitPrice: number;
+  notes: string;
+}
+
+export function DishModal({
+  item,
+  restaurantName,
+  onClose,
+  onAdd,
+}: {
+  item: MenuItem;
+  restaurantName: string;
+  onClose: () => void;
+  onAdd: (draft: CartDraft) => void;
+}) {
+  const [selectedByGroup, setSelectedByGroup] = useState<Record<string, string[]>>(() => {
+    const init: Record<string, string[]> = {};
+    for (const grp of item.customizationGroups) {
+      if (grp.required && grp.options.length > 0) {
+        const firstAvailable = grp.options.find((o) => o.isAvailable);
+        if (firstAvailable) init[grp.id] = [firstAvailable.id];
+      } else {
+        init[grp.id] = [];
+      }
+    }
+    return init;
+  });
+  const [quantity, setQuantity] = useState(1);
+  const [notes, setNotes] = useState('');
+  const [error, setError] = useState('');
+
+  const { selectedOptions, unitPrice, selectedOptionIds } = useMemo(() => {
+    const opts: OrderSelectedOption[] = [];
+    const ids: string[] = [];
+    let delta = 0;
+    for (const grp of item.customizationGroups) {
+      const picked = selectedByGroup[grp.id] || [];
+      for (const optId of picked) {
+        const opt = grp.options.find((o) => o.id === optId);
+        if (!opt) continue;
+        ids.push(opt.id);
+        delta += opt.priceDelta;
+        opts.push({
+          groupId: grp.id,
+          groupName: grp.name,
+          optionId: opt.id,
+          optionName: opt.name,
+          priceDelta: opt.priceDelta,
+        });
+      }
+    }
+    return {
+      selectedOptions: opts,
+      selectedOptionIds: ids,
+      unitPrice: Math.max(0, item.basePrice + delta),
+    };
+  }, [item, selectedByGroup]);
+
+  const toggleOption = (groupId: string, optionId: string, type: 'single' | 'multiple', maxSelect: number) => {
+    setError('');
+    setSelectedByGroup((prev) => {
+      const current = prev[groupId] || [];
+      if (type === 'single') {
+        return { ...prev, [groupId]: current.includes(optionId) ? [] : [optionId] };
+      }
+      if (current.includes(optionId)) {
+        return { ...prev, [groupId]: current.filter((id) => id !== optionId) };
+      }
+      if (current.length >= maxSelect) {
+        setError(`يمكنك اختيار ${maxSelect} إضافات كحد أقصى في هذه المجموعة.`);
+        return prev;
+      }
+      return { ...prev, [groupId]: [...current, optionId] };
+    });
+  };
+
+  const handleConfirm = () => {
+    for (const grp of item.customizationGroups) {
+      const picked = selectedByGroup[grp.id] || [];
+      if (grp.required && picked.length < Math.max(1, grp.minSelect)) {
+        setError(`يرجى تحديد اختيار مطلوب في "${grp.name}".`);
+        return;
+      }
+    }
+    onAdd({
+      id: `${item.id}_${selectedOptionIds.sort().join('-')}_${Date.now()}`,
+      restaurantId: item.restaurantId,
+      restaurantName,
+      menuItem: item,
+      quantity,
+      selectedOptionIds,
+      selectedOptions,
+      unitPrice,
+      notes: notes.trim(),
+    });
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="w-full sm:max-w-xl max-h-[92vh] bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl animate-slide-up"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="relative aspect-[16/10] bg-[#F1F0EC] shrink-0">
+          <ImageWithFallback
+            src={item.imageUrl}
+            alt={item.name}
+            className="w-full h-full object-cover"
+          />
+          <button
+            onClick={onClose}
+            aria-label="إغلاق"
+            className="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/95 text-[#111315] flex items-center justify-center shadow-md hover:bg-white cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="overflow-y-auto p-6 flex-1 space-y-6">
+          <div>
+            <div className="text-xs text-[#5B5E63] mb-1">
+              {item.category} · {item.prepMinutes} دقيقة تحضير
+              {item.calories ? ` · ${item.calories} سعرة` : ''}
+            </div>
+            <h3 className="font-display font-extrabold text-2xl text-[#111315]">{item.name}</h3>
+            <p className="text-sm leading-relaxed text-[#5B5E63] mt-1.5">{item.description}</p>
+            <div className="text-lg font-bold text-[#B85A14] mt-2 tabular-nums">
+              {formatEgp(item.basePrice)}
+            </div>
+          </div>
+
+          {item.customizationGroups.map((grp) => {
+            const picked = selectedByGroup[grp.id] || [];
+            return (
+              <div key={grp.id} className="pt-5 border-t border-[#ECEAE4]">
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <h4 className="font-display font-bold text-base text-[#111315]">{grp.name}</h4>
+                    <p className="text-xs text-[#5B5E63]">
+                      {grp.type === 'single' ? 'اختيار واحد' : `اختر حتى ${grp.maxSelect}`}
+                    </p>
+                  </div>
+                  <span className={`text-xs font-semibold ${grp.required ? 'text-[#B85A14]' : 'text-[#5B5E63]'}`}>
+                    {grp.required ? 'مطلوب' : 'اختياري'}
+                  </span>
+                </div>
+
+                <div className="divide-y divide-[#F2F1EC]">
+                  {grp.options.map((opt) => {
+                    const active = picked.includes(opt.id);
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={!opt.isAvailable}
+                        onClick={() => toggleOption(grp.id, opt.id, grp.type, grp.maxSelect)}
+                        className="w-full py-3 flex items-center justify-between gap-3 text-right hover:bg-[#FAFAF8] rounded-lg px-2 transition-colors disabled:opacity-45 cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`w-5 h-5 flex items-center justify-center border transition-colors ${
+                              grp.type === 'single' ? 'rounded-full' : 'rounded-md'
+                            } ${
+                              active
+                                ? 'bg-[#B85A14] border-[#B85A14] text-white'
+                                : 'border-[#C9C5BB] bg-white'
+                            }`}
+                          >
+                            {active && <Check className="w-3.5 h-3.5" />}
+                          </span>
+                          <span className="text-sm font-medium text-[#111315]">{opt.name}</span>
+                        </div>
+                        <span className="text-sm text-[#5B5E63] tabular-nums whitespace-nowrap">
+                          {opt.priceDelta === 0
+                            ? 'مشمول'
+                            : opt.priceDelta > 0
+                            ? `+ ${formatEgp(opt.priceDelta)}`
+                            : formatEgp(opt.priceDelta)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="pt-5 border-t border-[#ECEAE4]">
+            <label className="block font-display font-bold text-sm text-[#111315] mb-2">
+              ملاحظات خاصة للمطبخ
+            </label>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={2}
+              placeholder="مثال: بدون بصل، الصلصة جانبية..."
+              className="w-full rounded-xl border border-[#DBD8D0] bg-[#FAFAF8] px-3.5 py-2.5 text-sm resize-none focus:border-[#B85A14] focus:bg-white"
+            />
+          </div>
+
+          {error && (
+            <div className="rounded-xl bg-[#FEF2F2] text-[#B91C1C] px-4 py-2.5 text-sm font-medium">
+              {error}
+            </div>
+          )}
+        </div>
+
+        <div className="p-4 sm:p-5 border-t border-[#ECEAE4] bg-white flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 border border-[#DBD8D0] rounded-xl px-1.5 py-1.5 bg-[#FAFAF8]">
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-white cursor-pointer"
+              aria-label="تقليل الكمية"
+            >
+              <Minus className="w-4 h-4" />
+            </button>
+            <span className="w-7 text-center font-bold tabular-nums">{quantity}</span>
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => q + 1)}
+              className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-white cursor-pointer"
+              aria-label="زيادة الكمية"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleConfirm}
+            className="flex-1 h-12 rounded-xl bg-[#111315] hover:bg-[#B85A14] text-white font-semibold text-sm flex items-center justify-between px-5 transition-colors cursor-pointer"
+          >
+            <span>إضافة إلى السلة</span>
+            <span className="tabular-nums font-bold">{formatEgp(unitPrice * quantity)}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+========================================================================
+FILE: src/apps/customer/OrderTracker.tsx
+========================================================================
+import { CheckCircle2, Printer, RotateCcw, XCircle } from 'lucide-react';
+import type { Order } from '../../../shared-backend/types.ts';
+import {
+  formatDateTime,
+  formatEgp,
+  STATUS_LABELS_AR,
+  STATUS_TONE,
+  TRACKING_STEPS,
+} from '../../lib/format.ts';
+
+export function OrderTracker({
+  order,
+  onCancel,
+  onReorder,
+}: {
+  order: Order;
+  onCancel?: (orderId: string) => void;
+  onReorder?: (order: Order) => void;
+}) {
+  const isRejectedOrCancelled = order.status === 'cancelled' || order.status === 'rejected';
+  const currentIdx = TRACKING_STEPS.indexOf(order.status);
+  const canCancel = ['received', 'awaiting_confirmation'].includes(order.status);
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#E4E2DC] p-5 sm:p-6 space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-xs text-[#5B5E63] tabular-nums">
+            طلب رقم {order.orderNumber} · {formatDateTime(order.createdAt)}
+          </div>
+          <h3 className="font-display font-bold text-lg text-[#111315] mt-0.5">
+            {order.restaurantName}
+          </h3>
+          <div className="text-xs text-[#5B5E63] mt-0.5">
+            {order.branchName} ·{' '}
+            {order.fulfillmentType === 'pickup' ? 'استلام من الفرع' : 'توصيل بواسطة المطعم'}
+          </div>
+          {order.fulfillmentType === 'restaurant_delivery' && order.address && (
+            <div className="text-xs text-[#3C3F44] mt-1.5 leading-relaxed">
+              <strong>العنوان ({order.address.label}):</strong> {order.address.city} — {order.address.area}،{' '}
+              {order.address.street}، مبنى {order.address.building}
+              {order.address.apartment ? `، شقة ${order.address.apartment}` : ''}
+              {order.address.notes ? ` (${order.address.notes})` : ''}
+            </div>
+          )}
+        </div>
+        <div className="text-left">
+          <div className={`text-sm font-bold ${STATUS_TONE[order.status]}`}>
+            {STATUS_LABELS_AR[order.status]}
+          </div>
+          <div className="text-sm font-bold text-[#111315] tabular-nums mt-0.5">
+            {formatEgp(order.total)}
+          </div>
+        </div>
+      </div>
+
+      {/* 7-Step Horizontal / Stacked Real-Time Progress */}
+      {isRejectedOrCancelled ? (
+        <div className="flex items-center gap-3 rounded-xl bg-[#FEF2F2] text-[#B91C1C] px-4 py-3 text-sm font-medium">
+          <XCircle className="w-5 h-5 shrink-0" />
+          <span>
+            {STATUS_LABELS_AR[order.status]}
+            {order.rejectionReason || order.cancellationReason
+              ? ` — ${order.rejectionReason || order.cancellationReason}`
+              : ''}
+          </span>
+        </div>
+      ) : (
+        <div className="space-y-3 pt-2">
+          <div className="grid grid-cols-7 gap-1.5">
+            {TRACKING_STEPS.map((step, idx) => {
+              const done = idx <= currentIdx;
+              return (
+                <div
+                  key={step}
+                  title={STATUS_LABELS_AR[step]}
+                  className={`h-2 rounded-full transition-colors duration-300 ${
+                    done ? 'bg-[#0F766E]' : 'bg-[#EAE8E2]'
+                  }`}
+                />
+              );
+            })}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            {TRACKING_STEPS.map((step, idx) => {
+              const done = idx <= currentIdx;
+              const active = idx === currentIdx;
+              return (
+                <div
+                  key={step}
+                  className={`flex items-center gap-1.5 ${
+                    active
+                      ? 'text-[#111315] font-bold'
+                      : done
+                      ? 'text-[#0F766E]'
+                      : 'text-[#8C8F94]'
+                  }`}
+                >
+                  <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${done ? 'opacity-100' : 'opacity-30'}`} />
+                  <span className="truncate">{STATUS_LABELS_AR[step]}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Order Items Summary */}
+      <div className="pt-4 border-t border-[#F0EFEA] space-y-2">
+        {order.items.map((item) => (
+          <div key={item.id} className="flex items-start justify-between gap-3 text-sm">
+            <div>
+              <span className="font-semibold text-[#111315] tabular-nums">{item.quantity}×</span>{' '}
+              <span className="text-[#111315]">{item.name}</span>
+              {item.selectedOptions.length > 0 && (
+                <div className="text-xs text-[#5B5E63] mt-0.5">
+                  {item.selectedOptions.map((o) => o.optionName).join(' · ')}
+                </div>
+              )}
+            </div>
+            <span className="font-medium text-[#111315] tabular-nums whitespace-nowrap">
+              {formatEgp(item.lineTotal)}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Totals Breakdown */}
+      <div className="pt-3 border-t border-[#F0EFEA] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-[#5B5E63]">
+        <div>
+          المجموع الفرعي:{' '}
+          <strong className="text-[#111315] tabular-nums">{formatEgp(order.subtotal)}</strong>
+        </div>
+        {order.discountAmount > 0 && (
+          <div>
+            الخصم ({order.couponCode}):{' '}
+            <strong className="text-[#0F766E] tabular-nums">- {formatEgp(order.discountAmount)}</strong>
+          </div>
+        )}
+        <div>
+          التوصيل:{' '}
+          <strong className="text-[#111315] tabular-nums">
+            {order.deliveryFee === 0 ? 'مجاني (استلام)' : formatEgp(order.deliveryFee)}
+          </strong>
+        </div>
+        <div>
+          الخدمة:{' '}
+          <strong className="text-[#111315] tabular-nums">{formatEgp(order.serviceFee)}</strong>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#F0EFEA] no-print">
+        <div className="text-xs text-[#5B5E63]">
+          طريقة الدفع:{' '}
+          <strong className="text-[#111315]">
+            {order.paymentMethod === 'pay_at_pickup'
+              ? 'الدفع عند استلام الطلب من المطعم'
+              : 'الدفع عند الاستلام'}
+          </strong>
+          {order.status === 'completed' && (
+            <span className="text-[#0F766E] mr-2">
+              · نقاط مكتسبة: +{order.loyaltyPointsEarned}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          {canCancel && onCancel && (
+            <button
+              type="button"
+              onClick={() => onCancel(order.id)}
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+            >
+              إلغاء الطلب
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111315] border border-[#DBD8D0] hover:bg-[#FAFAF8] cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span>طباعة الفاتورة</span>
+          </button>
+          {onReorder && (
+            <button
+              type="button"
+              onClick={() => onReorder(order)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#111315] text-white hover:bg-[#B85A14] transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>إعادة الطلب</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+========================================================================
+FILE: src/apps/demo/DemoHubApp.tsx
+========================================================================
+import { useCallback, useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  FlaskConical,
+  LayoutDashboard,
+  RotateCcw,
+  ShieldCheck,
+  Store,
+  Tag,
+  UtensilsCrossed,
+} from 'lucide-react';
+import { BrandMark } from '../../components/BrandMark.tsx';
+
+interface DemoInfo {
+  ok: boolean;
+  counts: {
+    restaurants: number;
+    menuItems: number;
+    orders: number;
+    coupons: number;
+  };
+  coupons: Array<{ code: string; title: string; minOrder: number }>;
+}
+
+const DEMO_PORTALS = [
+  {
+    key: 'customer',
+    href: '/demo/customer',
+    title: 'تطبيق العميل التجريبي',
+    subtitle: 'دخول تلقائي كعميل تجريبي',
+    description:
+      'تصفّح المطاعم والمنيو، أضف للسلة، طبّق كوبونات الخصم، نفّذ طلبات حقيقية داخل النسخة التجريبية، وتابع حالتها لحظيًا.',
+    icon: UtensilsCrossed,
+    accent: 'border-[#B85A14]/30 hover:border-[#B85A14]',
+    iconBg: 'bg-[#FCF3EB] text-[#B85A14]',
+    ctaLabel: 'افتح تطبيق العميل التجريبي',
+  },
+  {
+    key: 'restaurant',
+    href: '/demo/restaurant',
+    title: 'نظام المطعم التجريبي',
+    subtitle: 'حرافيش النيل للمشويات — دخول تلقائي',
+    description:
+      'استقبل الطلبات الجديدة من تطبيق العميل التجريبي لحظيًا، اقبلها وحوّلها للتجهيز والاكتمال، وجرّب تعديل المنيو والفروع.',
+    icon: Store,
+    accent: 'border-[#0F766E]/30 hover:border-[#0F766E]',
+    iconBg: 'bg-[#EDF7F5] text-[#0F766E]',
+    ctaLabel: 'افتح نظام المطعم التجريبي',
+  },
+  {
+    key: 'admin',
+    href: '/demo/admin',
+    title: 'لوحة الإدارة التجريبية',
+    subtitle: 'دخول تلقائي كمدير منصة تجريبي',
+    description:
+      'راجع المطاعم وأكواد التفعيل، تابع العمولات والحسابات المالية، أدر الكوبونات والشكاوى، وتأكد من عزل البيانات عن الأساسية.',
+    icon: LayoutDashboard,
+    accent: 'border-[#111315]/25 hover:border-[#111315]',
+    iconBg: 'bg-[#111315] text-white',
+    ctaLabel: 'افتح لوحة الإدارة التجريبية',
+  },
+] as const;
+
+export function DemoHubApp() {
+  const [info, setInfo] = useState<DemoInfo | null>(null);
+  const [resetting, setResetting] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [message, setMessage] = useState('');
+
+  const loadInfo = useCallback(async () => {
+    try {
+      const res = await fetch('/demo-api/demo/info');
+      if (res.ok) {
+        const data = (await res.json()) as DemoInfo;
+        setInfo(data);
+      }
+    } catch {
+      // Non-blocking
+    }
+  }, []);
+
+  useEffect(() => {
+    loadInfo();
+  }, [loadInfo]);
+
+  const handleReset = async () => {
+    setResetting(true);
+    setMessage('');
+    try {
+      const res = await fetch('/demo-api/demo/reset', { method: 'POST' });
+      if (!res.ok) throw new Error('تعذر إعادة ضبط البيانات التجريبية.');
+      setConfirmReset(false);
+      setMessage('تمت إعادة ضبط النسخة التجريبية لحالتها الافتراضية بنجاح.');
+      await loadInfo();
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'حدث خطأ أثناء إعادة الضبط.');
+    } finally {
+      setResetting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8F7F4] text-[#111315] flex flex-col">
+      <header className="bg-white border-b border-[#E4E2DC]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <BrandMark />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-[#FFFBEB] text-[#B45309] border border-[#F5D08A]">
+              <FlaskConical className="w-3.5 h-3.5" />
+              نسخة تجريبية
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-medium">
+            <a
+              href="/customer"
+              className="px-3 py-1.5 rounded-lg text-[#5B5E63] hover:text-[#111315] hover:bg-[#F1EFEA] transition"
+            >
+              العودة للنسخة الأساسية
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
+        <section className="space-y-4">
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#0F766E] bg-[#EDF7F5] border border-[#0F766E]/20 px-3 py-1.5 rounded-full">
+            <ShieldCheck className="w-4 h-4" />
+            النسخة الأساسية محفوظة ومعزولة تمامًا عن أي تعديل هنا
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-extrabold font-display leading-tight">
+            مركز تجربة منصات مطاعم مصر
+          </h1>
+          <p className="text-base sm:text-lg text-[#5B5E63] max-w-2xl leading-relaxed">
+            جرّب التطبيقات الثلاثة بحسابات جاهزة ودخول تلقائي بدون أي تأثير على قاعدة البيانات
+            الأساسية. أي طلب تنفذه في تطبيق العميل التجريبي هيوصل لحظيًا لنظام المطعم التجريبي
+            وللوحة الإدارة التجريبية.
+          </p>
+        </section>
+
+        {message && (
+          <div className="flex items-center gap-2.5 bg-[#EDF7F5] border border-[#0F766E]/25 text-[#0F766E] rounded-xl px-4 py-3 text-sm font-bold animate-fade-in">
+            <CheckCircle2 className="w-5 h-5 shrink-0" />
+            <span>{message}</span>
+          </div>
+        )}
+
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {DEMO_PORTALS.map((portal) => {
+            const Icon = portal.icon;
+            return (
+              <a
+                key={portal.key}
+                href={portal.href}
+                className={`group bg-white rounded-2xl border ${portal.accent} p-6 flex flex-col justify-between gap-6 transition shadow-[0_1px_2px_rgba(17,19,21,0.04)] hover:shadow-[0_10px_28px_rgba(17,19,21,0.06)]`}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${portal.iconBg}`}>
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F8F7F4] border border-[#E4E2DC] text-[#5B5E63]">
+                      معزول
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    <h2 className="text-xl font-extrabold font-display">{portal.title}</h2>
+                    <p className="text-xs font-bold text-[#B85A14]">{portal.subtitle}</p>
+                  </div>
+                  <p className="text-sm text-[#5B5E63] leading-relaxed">{portal.description}</p>
+                </div>
+                <div className="inline-flex items-center justify-between text-sm font-bold text-[#111315] pt-3 border-t border-[#EFECE6]">
+                  <span>{portal.ctaLabel}</span>
+                  <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+                </div>
+              </a>
+            );
+          })}
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E4E2DC] p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <h3 className="text-lg font-extrabold font-display">ملخص البيئة التجريبية الآن</h3>
+              {info && (
+                <div className="flex items-center gap-4 text-xs font-bold text-[#5B5E63] tabular-nums">
+                  <span>{info.counts.restaurants} مطاعم</span>
+                  <span>{info.counts.menuItems} وجبات</span>
+                  <span>{info.counts.orders} طلبات</span>
+                  <span>{info.counts.coupons} كوبونات</span>
+                </div>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(info?.coupons || [
+                { code: 'MASR15', title: 'خصم ١٥٪ على طلبك القادم', minOrder: 150 },
+                { code: 'FIRST50', title: 'خصم ٥٠ ج.م للطلبات الأولى', minOrder: 200 },
+              ]).map((c) => (
+                <div
+                  key={c.code}
+                  className="rounded-xl bg-[#F8F7F4] border border-[#E4E2DC] px-4 py-3 flex items-start gap-3"
+                >
+                  <Tag className="w-4 h-4 text-[#B85A14] mt-0.5 shrink-0" />
+                  <div className="space-y-0.5">
+                    <div className="font-mono text-sm font-extrabold tracking-wide text-[#111315]">
+                      {c.code}
+                    </div>
+                    <div className="text-xs text-[#5B5E63]">
+                      {c.title} (الحد الأدنى {c.minOrder} ج.م)
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-[#5B5E63]">
+              ملاحظة: الدفع الإلكتروني مقفول على وضع «قريبًا»، ونظام التوصيل يتم عبر المطاعم فقط بدون
+              سائقين — تمامًا مثل النسخة الأساسية.
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[#E4E2DC] p-6 flex flex-col justify-between gap-5">
+            <div className="space-y-2">
+              <h3 className="text-lg font-extrabold font-display">إعادة ضبط التجربة</h3>
+              <p className="text-sm text-[#5B5E63] leading-relaxed">
+                لو جرّبت طلبات وتعديلات كتير وعايز تبدأ من جديد، اضغط هنا لإرجاع بيانات النسخة
+                التجريبية فقط لحالتها الأصلية بدون ما تقرّب من النسخة الأساسية.
+              </p>
+            </div>
+
+            {!confirmReset ? (
+              <button
+                type="button"
+                onClick={() => setConfirmReset(true)}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#B91C1C]/30 bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2] px-4 py-3 text-sm font-bold transition cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4" />
+                إعادة ضبط البيانات التجريبية
+              </button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={resetting}
+                  onClick={handleReset}
+                  className="flex-1 rounded-xl bg-[#B91C1C] text-white px-4 py-2.5 text-sm font-bold hover:bg-[#991B1B] disabled:opacity-60 transition cursor-pointer"
+                >
+                  {resetting ? 'جاري الضبط...' : 'تأكيد إعادة الضبط'}
+                </button>
+                <button
+                  type="button"
+                  disabled={resetting}
+                  onClick={() => setConfirmReset(false)}
+                  className="rounded-xl border border-[#E4E2DC] bg-white px-4 py-2.5 text-sm font-bold text-[#5B5E63] hover:text-[#111315] transition cursor-pointer"
+                >
+                  إلغاء
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="rounded-2xl bg-white border border-[#E4E2DC] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="text-sm text-[#5B5E63]">
+            <strong className="text-[#111315]">النسخة الأساسية محفوظة بالكامل:</strong>{' '}
+            بياناتك الأصلية موجودة في مكانها ومعزولة عن كل ما يحدث داخل مسار{' '}
+            <code className="font-mono text-xs bg-[#F8F7F4] px-1.5 py-0.5 rounded border border-[#E4E2DC]">
+              /demo
+            </code>
+          </div>
+          <div className="flex items-center gap-2 text-xs font-bold shrink-0 flex-wrap">
+            <a href="/customer" className="px-3 py-1.5 rounded-lg border border-[#E4E2DC] hover:bg-[#F8F7F4]">
+              العميل الأساسي
+            </a>
+            <a href="/restaurant" className="px-3 py-1.5 rounded-lg border border-[#E4E2DC] hover:bg-[#F8F7F4]">
+              المطعم الأساسي
+            </a>
+            <a href="/admin" className="px-3 py-1.5 rounded-lg border border-[#E4E2DC] hover:bg-[#F8F7F4]">
+              الإدارة الأساسية
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+
+========================================================================
+FILE: src/components/BrandMark.tsx
+========================================================================
+export function BrandMark({
+  inverted = false,
+  compact = false,
+}: {
+  inverted?: boolean;
+  compact?: boolean;
+}) {
+  return (
+    <span className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 select-none">
+      <svg
+        width={compact ? 30 : 34}
+        height={compact ? 30 : 34}
+        viewBox="0 0 40 40"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        className="shrink-0"
+      >
+        <rect
+          width="40"
+          height="40"
+          rx="10"
+          fill={inverted ? '#FFFFFF' : '#111315'}
+        />
+        <path
+          d="M11 26.5C11 19.6 15.03 14.5 20 14.5C24.97 14.5 29 19.6 29 26.5"
+          stroke="#B85A14"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M15.5 26.5C15.5 23.2 17.51 20.5 20 20.5C22.49 20.5 24.5 23.2 24.5 26.5"
+          stroke={inverted ? '#111315' : '#FFFFFF'}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <circle cx="20" cy="10.5" r="2.2" fill="#B85A14" />
+        <line
+          x1="9"
+          y1="29.5"
+          x2="31"
+          y2="29.5"
+          stroke={inverted ? '#111315' : '#FFFFFF'}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      </svg>
+      <span
+        className={`font-display font-extrabold tracking-tight ${
+          compact ? 'text-lg' : 'text-xl'
+        } ${inverted ? 'text-white' : 'text-[#111315]'}`}
+      >
+        مطاعم مصر
+      </span>
+    </span>
+  );
+}
+
+
+========================================================================
+FILE: src/components/DemoBanner.tsx
+========================================================================
+import { useState } from 'react';
+import { FlaskConical, RotateCcw } from 'lucide-react';
+import { isDemoClient } from '../lib/api.ts';
+
+export function DemoBanner({ activePortal }: { activePortal: 'customer' | 'restaurant' | 'admin' }) {
+  const [resetting, setResetting] = useState(false);
+
+  if (!isDemoClient()) return null;
+
+  const handleReset = async () => {
+    setResetting(true);
+    try {
+      await fetch('/demo-api/demo/reset', { method: 'POST' });
+      window.location.reload();
+    } finally {
+      setResetting(false);
+    }
+  };
+
+  return (
+    <div className="sticky top-0 z-50 bg-[#111315] text-white border-b border-white/10 text-xs no-print">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2 font-bold">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#B45309] text-white">
+            <FlaskConical className="w-3.5 h-3.5" />
+            نسخة تجريبية معزولة
+          </span>
+          <span className="hidden sm:inline text-white/75 font-normal">
+            أي تعديل هنا لا يؤثر على النسخة الأساسية
+          </span>
+        </div>
+
+        <nav className="flex items-center gap-1.5 flex-wrap">
+          <a
+            href="/demo"
+            className="px-2.5 py-1 rounded-md text-white/85 hover:text-white hover:bg-white/10 transition font-medium"
+          >
+            مركز التجربة
+          </a>
+          <a
+            href="/demo/customer"
+            className={`px-2.5 py-1 rounded-md transition font-bold ${
+              activePortal === 'customer'
+                ? 'bg-[#B85A14] text-white'
+                : 'text-white/80 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            العميل
+          </a>
+          <a
+            href="/demo/restaurant"
+            className={`px-2.5 py-1 rounded-md transition font-bold ${
+              activePortal === 'restaurant'
+                ? 'bg-[#0F766E] text-white'
+                : 'text-white/80 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            المطعم
+          </a>
+          <a
+            href="/demo/admin"
+            className={`px-2.5 py-1 rounded-md transition font-bold ${
+              activePortal === 'admin'
+                ? 'bg-white text-[#111315]'
+                : 'text-white/80 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            الإدارة
+          </a>
+          <button
+            type="button"
+            disabled={resetting}
+            onClick={handleReset}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-white/20 text-white/90 hover:bg-white/10 disabled:opacity-50 transition font-medium cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            {resetting ? 'جاري الضبط...' : 'إعادة ضبط'}
+          </button>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+
+========================================================================
+FILE: src/components/ImageWithFallback.tsx
+========================================================================
+import { UtensilsCrossed } from 'lucide-react';
+import { useState } from 'react';
+
+export function ImageWithFallback({
+  src,
+  alt,
+  className = '',
+  containerClassName = '',
+}: {
+  src?: string;
+  alt: string;
+  className?: string;
+  containerClassName?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return (
+      <div
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#F1EFEA] via-[#E9E5DC] to-[#DFD9CC] text-[#7D7568] ${containerClassName || className}`}
+        role="img"
+        aria-label={alt}
+      >
+        <UtensilsCrossed className="w-7 h-7 opacity-60 mb-1.5" strokeWidth={1.6} />
+        <span className="text-xs font-medium px-3 text-center line-clamp-1">{alt}</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className={className}
+      loading="lazy"
+    />
+  );
+}
+
+
+========================================================================
+FILE: src/components/OfflineIndicator.tsx
+========================================================================
+import { useEffect, useState } from 'react';
+import { WifiOff } from 'lucide-react';
+
+export function OfflineIndicator() {
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  if (isOnline) return null;
+
+  return (
+    <div className="fixed bottom-20 md:bottom-5 left-4 z-50 flex items-center gap-2 rounded-xl bg-[#B45309] text-white px-3.5 py-2 text-xs font-bold shadow-lg no-print">
+      <WifiOff className="w-4 h-4 shrink-0" />
+      <span>أنت غير متصل بالإنترنت — يتم عرض البيانات المحفوظة مؤقتًا</span>
+    </div>
+  );
+}
+
+
+========================================================================
+FILE: src/components/PWAInstallButton.tsx
+========================================================================
+import { useState } from 'react';
+import { Download, Smartphone, X } from 'lucide-react';
+import { usePWAInstall } from '../hooks/usePWAInstall.ts';
+
+export function PWAInstallButton() {
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const [showIOSGuide, setShowIOSGuide] = useState(false);
+
+  if (isInstalled) return null;
+
+  if (isInstallable) {
+    return (
+      <button
+        type="button"
+        onClick={install}
+        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#B85A14] hover:bg-[#94450B] text-white text-xs font-bold whitespace-nowrap transition cursor-pointer"
+      >
+        <Download className="w-3.5 h-3.5 shrink-0" />
+        <span>تثبيت التطبيق</span>
+      </button>
+    );
+  }
+
+  if (isIOS) {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setShowIOSGuide(true)}
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-[#DBD8D0] bg-white hover:bg-[#F4F3EE] text-[#111315] text-xs font-bold whitespace-nowrap transition cursor-pointer"
+        >
+          <Smartphone className="w-3.5 h-3.5 shrink-0 text-[#B85A14]" />
+          <span>تثبيت على iPhone</span>
+        </button>
+
+        {showIOSGuide && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-fade-in">
+            <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display font-extrabold text-lg text-[#111315]">
+                  تثبيت مطاعم مصر على الآيفون
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowIOSGuide(false)}
+                  className="p-1 rounded-lg hover:bg-[#F4F3EE] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <ol className="text-sm text-[#3C3F44] space-y-2 list-decimal list-inside leading-relaxed">
+                <li>
+                  اضغط على زر <strong>المشاركة (Share)</strong> أسفل متصفح Safari.
+                </li>
+                <li>
+                  اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.
+                </li>
+                <li>
+                  اضغط <strong>إضافة</strong> ليظهر تطبيق «مطاعم مصر» على هاتفك.
+                </li>
+              </ol>
+              <button
+                type="button"
+                onClick={() => setShowIOSGuide(false)}
+                className="w-full h-10 rounded-xl bg-[#111315] text-white text-sm font-bold cursor-pointer"
+              >
+                حسنًا
+              </button>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  return null;
+}
+
+
+========================================================================
+FILE: src/entries/customer.tsx
+========================================================================
+import { createRoot } from 'react-dom/client';
+import { registerSW } from 'virtual:pwa-register';
+import { CustomerApp } from '../apps/customer/CustomerApp.tsx';
+import { DemoBanner } from '../components/DemoBanner.tsx';
+import '../index.css';
+
+if (!/^\/(admin|restaurant|demo)(\/|$)/.test(window.location.pathname)) {
+  registerSW({ immediate: true });
+}
+
+createRoot(document.getElementById('root')!).render(
+  <>
+    <DemoBanner activePortal="customer" />
+    <CustomerApp />
+  </>
+);
+
+
+========================================================================
+FILE: src/entries/demo.tsx
+========================================================================
+import { createRoot } from 'react-dom/client';
+import { DemoHubApp } from '../apps/demo/DemoHubApp.tsx';
+import '../index.css';
+
+createRoot(document.getElementById('root')!).render(<DemoHubApp />);
+
+
+========================================================================
+FILE: src/hooks/usePWAInstall.ts
+========================================================================
+import { useEffect, useState } from 'react';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
+export function usePWAInstall() {
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+  const [isIOS, setIsIOS] = useState(false);
+
+  useEffect(() => {
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIsInstalled(isStandalone);
+
+    const userAgent = window.navigator.userAgent.toLowerCase();
+    setIsIOS(/iphone|ipad|ipod/.test(userAgent));
+
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+
+    const handleAppInstalled = () => {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const install = async () => {
+    if (!deferredPrompt) return false;
+    await deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+      return true;
+    }
+    return false;
+  };
+
+  return {
+    isInstallable: !!deferredPrompt,
+    isInstalled,
+    isIOS,
+    install,
+  };
+}
+
+
+========================================================================
+FILE: src/index.css
+========================================================================
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cairo", "Tajawal", sans-serif;
+  --font-body: "Tajawal", "Cairo", sans-serif;
+  --color-brand: #b85a14;
+  --color-brand-dark: #94450b;
+  --color-brand-soft: #fcf3eb;
+  --color-obsidian: #111315;
+  --color-canvas: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-line: #e4e2dc;
+  --color-muted: #5b5e63;
+  --color-nile: #0f766e;
+  --color-nile-soft: #edf7f5;
+  --color-crimson: #b91c1c;
+  --color-crimson-soft: #fef2f2;
+  --color-ochre: #b45309;
+  --color-ochre-soft: #fffbeb;
+}
+
+@layer base {
+  html {
+    direction: rtl;
+    font-family: var(--font-body);
+    color: var(--color-obsidian);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    font-family: inherit;
+  }
+
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-slide-up {
+  animation: slideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 200ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-up, .animate-fade-in {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+
+========================================================================
+FILE: src/lib/api.ts
+========================================================================
+const memoryTokens = new Map<string, string>();
+
+export function setPortalToken(portal: 'customer' | 'restaurant' | 'admin', token: string | null): void {
+  if (token) {
+    memoryTokens.set(portal, token);
+  } else {
+    memoryTokens.delete(portal);
+  }
+}
+
+export function getPortalToken(portal: 'customer' | 'restaurant' | 'admin'): string | null {
+  return memoryTokens.get(portal) || null;
+}
+
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export function isDemoClient(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/demo' || window.location.pathname.startsWith('/demo/'))
+  );
+}
+
+function resolveApiUrl(url: string): string {
+  if (isDemoClient() && (url === '/api' || url.startsWith('/api/'))) {
+    return '/demo-api' + url.slice('/api'.length);
+  }
+  return url;
+}
+
+export async function apiRequest<T>(
+  portal: 'customer' | 'restaurant' | 'admin',
+  url: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const token = getPortalToken(portal);
+  const headers = new Headers(options.headers || {});
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (!(options.body instanceof FormData) && options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const res = await fetch(resolveApiUrl(url), { ...options, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ApiError(
+      data?.error || 'حدث خطأ غير متوقع أثناء الاتصال بالخادم.',
+      res.status,
+      data?.code
+    );
+  }
+  return data as T;
+}
+
+export function connectRealtimeSocket(
+  params: { channel: 'customer' | 'restaurant' | 'admin'; restaurantId?: string; userId?: string },
+  onEvent: (event: string, payload: unknown) => void
+): () => void {
+  let closed = false;
+  let socket: WebSocket | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const scheduleReconnect = () => {
+    if (closed) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      void connect();
+    }, 3000);
+  };
+
+  const connect = async () => {
+    if (closed) return;
+    const token = getPortalToken(params.channel);
+    if (!token) return;
+
+    let ticket: string;
+    try {
+      const res = await apiRequest<{ ticket: string }>(params.channel, '/api/ws-ticket', {
+        method: 'POST',
+      });
+      ticket = res.ticket;
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        return;
+      }
+      scheduleReconnect();
+      return;
+    }
+
+    if (closed) return;
+    const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const q = new URLSearchParams({ ticket });
+    socket = new WebSocket(`${proto}://${window.location.host}/ws?${q.toString()}`);
+
+    socket.onmessage = (evt) => {
+      try {
+        const msg = JSON.parse(evt.data);
+        if (msg?.event) onEvent(msg.event, msg.payload);
+      } catch {
+        // Ignore malformed packets
+      }
+    };
+
+    socket.onclose = (evt) => {
+      if (closed) return;
+      if (evt.code === 4001) {
+        // Ticket rejected or session expired — retry once with fresh ticket only if token still exists
+        if (!getPortalToken(params.channel)) return;
+      }
+      scheduleReconnect();
+    };
+  };
+
+  void connect();
+
+  return () => {
+    closed = true;
+    if (timer) clearTimeout(timer);
+    if (socket && socket.readyState <= WebSocket.OPEN) {
+      socket.close();
+    }
+  };
+}
+
+
+========================================================================
+FILE: src/lib/format.ts
+========================================================================
+import type { OrderStatus } from '../../shared-backend/types.ts';
+
+export function formatEgp(value: number): string {
+  const formatted = new Intl.NumberFormat('ar-EG', {
+    minimumFractionDigits: value % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+  return `${formatted} ج.م`;
+}
+
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat('ar-EG').format(value);
+}
+
+export function formatTime(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat('ar-EG', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(iso));
+  } catch {
+    return '';
+  }
+}
+
+export function formatDateTime(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat('ar-EG', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(iso));
+  } catch {
+    return '';
+  }
+}
+
+export function elapsedMinutes(iso: string): number {
+  const diffMs = Date.now() - new Date(iso).getTime();
+  return Math.max(0, Math.floor(diffMs / 60000));
+}
+
+export const STATUS_LABELS_AR: Record<OrderStatus, string> = {
+  received: 'تم استلام الطلب',
+  awaiting_confirmation: 'في انتظار تأكيد المطعم',
+  accepted: 'تم قبول الطلب',
+  preparing: 'جارٍ تجهيز الطلب',
+  ready: 'الطلب جاهز',
+  out_for_delivery: 'خرج للتوصيل بواسطة المطعم',
+  completed: 'تم إكمال الطلب',
+  cancelled: 'تم إلغاء الطلب',
+  rejected: 'تم رفض الطلب',
+};
+
+export const STATUS_TONE: Record<OrderStatus, string> = {
+  received: 'text-[#1E3A5F]',
+  awaiting_confirmation: 'text-[#B45309]',
+  accepted: 'text-[#0F766E]',
+  preparing: 'text-[#B85A14]',
+  ready: 'text-[#0F766E]',
+  out_for_delivery: 'text-[#1E3A5F]',
+  completed: 'text-[#0F766E]',
+  cancelled: 'text-[#B91C1C]',
+  rejected: 'text-[#B91C1C]',
+};
+
+export const TRACKING_STEPS: OrderStatus[] = [
+  'received',
+  'awaiting_confirmation',
+  'accepted',
+  'preparing',
+  'ready',
+  'out_for_delivery',
+  'completed',
+];
+
+export function playOrderChime(): void {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = [587.33, 880];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.14 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.14);
+      osc.stop(ctx.currentTime + idx * 0.14 + 0.4);
+    });
+  } catch {
+    // Ignore autoplay errors silently
+  }
+}
+
+export function exportCsv(filename: string, headers: string[], rows: Array<Array<string | number>>): void {
+  const bom = '\uFEFF';
+  const escape = (val: string | number) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  const csv = bom + [headers.map(escape).join(','), ...rows.map((r) => r.map(escape).join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+
+========================================================================
+FILE: src/main.tsx
+========================================================================
+import { createRoot } from 'react-dom/client';
+import { registerSW } from 'virtual:pwa-register';
+import App from './App.tsx';
+import './index.css';
+
+if (!/^\/(admin|restaurant|demo)(\/|$)/.test(window.location.pathname)) {
+  registerSW({ immediate: true });
+}
+
+createRoot(document.getElementById('root')!).render(<App />);
